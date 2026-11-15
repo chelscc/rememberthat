@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Remember That</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Figtree:wght@500;600;700&family=Roboto:wght@400;500;700&family=Grand+Hotel&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@400;600;700;800&family=Figtree:wght@500;600;700&family=Roboto:wght@400;500;700&family=Grand+Hotel&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
 <script src="lucide.min.js"></script>
 <script src="supabase.js"></script>
 <style>
@@ -121,6 +121,41 @@ body.on-cat .tab-plus{background:var(--surface);color:var(--accent);box-shadow:0
 .more-chip{display:inline-flex;align-items:center;gap:4px}.more-chip svg{width:15px;height:15px}
 .side-row{position:relative}.side-row.has-f .side-btn small{margin-right:26px}
 .side-fold{position:absolute;right:4px;top:50%;translate:0 -50%;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}.side-fold:hover{background:var(--surface-2);color:var(--text)}.side-fold svg{width:16px;height:16px}
+/* Appearance (Sorted-style) */
+.ap-card h2 svg{width:18px;height:18px}
+.ap-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 8px;border-top:1px solid var(--line);margin-top:6px}
+.ap-card h2+.ap-row{border-top:0;margin-top:0;padding-top:4px}
+.ap-l b{display:block;font-weight:700;font-size:15px}.ap-l span{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.looks2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.look2{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--surface)}
+.look2[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.lk2-sw{display:flex;width:100%;height:34px;gap:3px;margin-bottom:8px}.lk2-sw i{flex:1;border-radius:8px;border:1px solid rgba(0,0,0,.06)}
+.look2 b{font-size:14px;font-weight:700}.look2>span:last-child{font-size:12px;color:var(--muted);line-height:1.35}
+.ap-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.ap-chip{min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+.ap-chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ap-seg{flex:none}.ap-seg button{min-height:34px;padding:0 12px;font-weight:600;font-size:13px}
+.ap-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(40,24,40,.12)}
+.ap-last{padding-bottom:2px}
+.ap-sw{flex:none;width:51px;height:31px;border-radius:999px;background:#d9d3d6;position:relative;transition:background .15s}
+.ap-sw span{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.18);transition:left .15s}
+.ap-sw[aria-pressed="true"]{background:var(--accent)}.ap-sw[aria-pressed="true"] span{left:22px}
+@media(max-width:560px){.ap-row:has(.ap-seg){flex-direction:column;align-items:flex-start}}
+/* text size */
+[data-size="large"] body{zoom:1.1}[data-size="xl"] body{zoom:1.22}
+/* easy-read font */
+:root[data-font="easy"]{--font-display:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;--font-body:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+/* ADHD-friendly mode */
+[data-adhd="on"] *{transition:none!important;animation:none!important}
+[data-adhd="on"] .recent,[data-adhd="on"] .bt-last,[data-adhd="on"] .priv-pill,[data-adhd="on"] .fold-sug,[data-adhd="on"] .map-meta,[data-adhd="on"] .spark{display:none!important}
+[data-adhd="on"] main{max-width:920px}
+[data-adhd="on"] .btn{min-height:46px;font-size:15px}
+[data-adhd="on"] .list .card{min-height:72px}
+.next-step{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 12px 12px 16px;border:2px solid var(--accent);border-radius:18px;background:var(--surface)}
+.next-step>svg{width:22px;height:22px;color:var(--accent);flex:none}
+.next-step .ns-t{flex:1;min-width:0}.next-step small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}.next-step b{font-size:17px}
+.next-step .btn{flex:none;padding:0 22px}
+.next-step.done{border-color:var(--line)}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1081,7 +1116,7 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&
 const live=()=>S.items.filter(i=>!i.deleted);
 const catOf=i=>i.cat?catById(i.cat):NONE;
 const icons=()=>{try{lucide.createIcons()}catch(e){}};
-function applyAccent(){document.documentElement.dataset.font=S.font||"modern";CATS.forEach(c=>{if(c.c0===undefined)c.c0=c.c;if(c.k!==undefined){if(S.palette==="classic")c.c=c.c0;else if(S.palette==="balanced"&&BAL[c.k])c.c=BAL[c.k];else if(c.k<13)c.c=SORB[c.k]}const e=(S.catEdit||{})[c.id];if(e){if(e.name)c.name=e.name;if(e.c)c.c=e.c}});document.documentElement.dataset.pal=S.palette||"classic";document.documentElement.dataset.accent=S.accent;document.documentElement.dataset.style=S.style||"classic"}
+function applyAccent(){document.documentElement.dataset.font=S.font||"modern";CATS.forEach(c=>{if(c.c0===undefined)c.c0=c.c;if(c.k!==undefined){if(S.palette==="classic")c.c=c.c0;else if(S.palette==="balanced"&&BAL[c.k])c.c=BAL[c.k];else if(c.k<13)c.c=SORB[c.k]}const e=(S.catEdit||{})[c.id];if(e){if(e.name)c.name=e.name;if(e.c)c.c=e.c}});document.documentElement.dataset.pal=S.palette||"classic";document.documentElement.dataset.accent=S.accent;document.documentElement.dataset.style=S.style||"classic";const H=document.documentElement;H.dataset.size=S.textSize||"standard";H.dataset.adhd=S.adhd?"on":"off"}
 
 function greeting(){const n=new Date(),h=n.getHours(),wd=n.getDay();
   const P=h<5?["Still up","?"]:h<12?["Good morning",""]:h<17?["Good afternoon",""]:h<22?["Good evening",""]:["Night owl mode",""];const t=`${P[0]}, Chels${P[1]||"!"}`;
@@ -1442,6 +1477,27 @@ function drawSug(){const box=$("#hcSug"),m=$("#cmsg");if(!box||!m)return;const v
  box.hidden=false;box.innerHTML=`<span class="sg-l">Where does it go?</span>${list.map(id=>{const c=catById(id);return `<button type="button" class="sg${hcCat===id?" on":""}" data-sgc="${id}" style="--c:${c.c}"><i></i>${esc(c.name)}</button>`}).join("")}<button type="button" class="sg${hcCat===null?" on":""}" data-sgc="__none">Inbox</button>${sgAll?"":`<button type="button" class="sg ghost" data-sgmore>Other…</button>`}`}
 function pop(cat){requestAnimationFrame(()=>{const el=document.querySelector(`.bt[data-cat="${cat||"__inbox"}"]`)||document.querySelector(`[data-cat="${cat||"__inbox"}"]`);if(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}})}
 function recentStrip(it){const r=byNew(it).slice(0,10);return `<section class="recent" aria-label="Recently saved"><div class="recent-h"><h2>Recently saved</h2><button class="link-btn" data-go="search">See all</button></div><div class="recent-row">${r.map(i=>`<button class="rc" data-open="${i.id}" style="--c:${catOf(i).c}">${ph(i,96)}${i.cat==="birthdays"&&!i.img&&i.f&&i.f.date?"":`<b>${esc(i.title)}</b>`}<small>${esc(catOf(i).name)}</small></button>`).join("")}</div></section>`}
+const LOOKS=[["chels","For Chels","Dusty pink on white, sorbet colours",["#ffffff","#c4577a","#5fd3b0","#ffb347"],"white","sorbet"],
+ ["blush","Blush","Soft pink background, dusty pink",["#fdf6f8","#c4577a","#f19fbd","#b39cff"],"blush","sorbet"],
+ ["sage","Rose and sage","Fresh green with rose pink",["#f3f6f1","#d0668a","#a8e07a","#5fd3b0"],"sage","sorbet"],
+ ["peach","Peach sorbet","Warm peach and coral",["#fff6f0","#ee7a6a","#ffb347","#ffd84d"],"peach","sorbet"],
+ ["lilac","Lilac","Dreamy lilac and orchid",["#f7f4fc","#c165b9","#b39cff","#f59ad3"],"lilac","sorbet"],
+ ["everyone","For everyone","Calm blue, clear and balanced",["#ffffff","#2f6bd8","#12a594","#f76b15"],"everyone","balanced"]];
+const FONTS=[["modern","Modern",'"Instrument Sans",sans-serif'],["clean","Clean",'"Figtree",sans-serif'],["geo","Geometric",'"Outfit",sans-serif'],["elegant","Elegant headings",'"Fraunces",serif'],["friendly","Rounded",'"Nunito",sans-serif'],["easy","Easy-read",'"Atkinson Hyperlegible",Verdana,sans-serif']];
+function curLook(){const l=LOOKS.find(x=>x[4]===(S.accent||"white"));return l?l[0]:"chels"}
+function appearanceCard(){const cl=curLook(),f=S.font||"modern",ts=S.textSize||"standard";
+ return `<div class="set-card ap-card"><h2><i data-lucide="palette"></i>Appearance</h2>
+ <div class="ap-row"><div class="ap-l"><b>Look</b><span>Colours for the whole app</span></div></div>
+ <div class="looks2" role="group" aria-label="Look">${LOOKS.map(l=>`<button class="look2" data-look="${l[0]}" aria-pressed="${cl===l[0]}"><span class="lk2-sw" aria-hidden="true">${l[3].map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${l[1]}</b><span>${l[2]}</span></button>`).join("")}</div>
+ <div class="ap-row"><div class="ap-l"><b>Font</b><span>Easy-read uses a font designed to be clearer for everyone.</span></div></div>
+ <div class="ap-chips" role="group" aria-label="Font">${FONTS.map(x=>`<button class="ap-chip" data-font="${x[0]}" aria-pressed="${f===x[0]}" style="font-family:${x[2].replace(/"/g,"&quot;")}">${x[1]}</button>`).join("")}</div>
+ <div class="ap-row"><div class="ap-l"><b>Text size</b><span>Makes everything bigger, layout stays the same</span></div>
+ <div class="seg ap-seg" role="group" aria-label="Text size">${[["standard","Standard"],["large","Large"],["xl","Extra large"]].map(x=>`<button data-tsize="${x[0]}" aria-pressed="${ts===x[0]}">${x[1]}</button>`).join("")}</div></div>
+ <div class="ap-row ap-last"><div class="ap-l"><b>ADHD-friendly mode</b><span>One clear next step at a time, fewer things on screen, bigger buttons, no moving parts.</span></div>
+ <button class="ap-sw" data-adhd aria-pressed="${!!S.adhd}" aria-label="ADHD-friendly mode"><span></span></button></div></div>`}
+function nextStepBar(inbox){if(!S.adhd)return "";const n=inbox.length;
+ return n?`<div class="next-step"><i data-lucide="sparkles"></i><div class="ns-t"><small>Your next step</small><b>Sort ${n} save${n===1?"":"s"} in your Inbox</b></div><button class="btn primary" data-cat="__inbox">Start</button></div>`
+ :`<div class="next-step done"><i data-lucide="check-circle-2"></i><div class="ns-t"><small>Your next step</small><b>All sorted for now 🎉</b></div></div>`}
 function cleanHome2(g,it,inbox){const tab="cats";const part=g.p[0];
  const wk=it.filter(i=>now-i.created<7*day).length,places=it.filter(i=>i.place).length;
  const cs=CATS.map(c=>({c,a:byNew(it.filter(i=>i.cat===c.id))}));
@@ -1449,7 +1505,7 @@ function cleanHome2(g,it,inbox){const tab="cats";const part=g.p[0];
  const tile=(x,k)=>{const big=false;return `<button class="bt${big?" big":""}" style="--c:${x.c.c}" data-cat="${x.c.id}"><span class="bt-top"><span class="bt-ic"><i data-lucide="${x.c.icon}"></i></span>${x.a.length?`<span class="bt-n">${x.a.length}</span>`:""}</span>${big?`<span class="bt-thumbs">${x.a.slice(0,4).map(i=>`<span class="ph" style="--c:${x.c.c}">${i.img?`<img src="${i.img}" alt="">`:`<i data-lucide="${x.c.icon}"></i>`}</span>`).join("")}</span>`:""}<b>${x.c.name}</b><span class="bt-last">${esc(tagline(x.c))}</span></button>`};
  const seg=`<div class="seg mini-seg"><button class="m-only" data-go="collections">Collections</button><button data-htab="cats" aria-pressed="${tab==="cats"}">Categories</button><button data-htab="all" aria-pressed="${tab==="all"}">All saves</button></div>`;
  return `<div class="cl-top" style="align-items:flex-start"><div class="grow"><p class="eyebrow">${new Date().toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}</p><h1 class="cl-h2">${part}, <em>Chels</em>${g.p[1]}</h1>${g.b?`<p class="cl-line">${g.l}</p>`:""}</div>${inbox.length?`<button class="icon-btn inb-m" data-cat="__inbox" aria-label="Inbox, ${inbox.length} to sort"><i data-lucide="inbox"></i><em class="nb">${inbox.length}</em></button>`:""}<button class="ask-btn" data-ask><i data-lucide="sparkles"></i>Ask</button><button class="icon-btn" data-go="search" aria-label="Search"><i data-lucide="search"></i></button><button class="icon-btn" data-go="settings" aria-label="Settings"><i data-lucide="settings"></i></button></div>
-<form class="hero-cap" id="composer" data-thread=""><div class="hc-row"><input id="cmsg" aria-label="What do you want to remember?" placeholder="What do you want to remember?" autocomplete="off"><button class="send" aria-label="Save"><i data-lucide="arrow-up"></i></button></div><div class="hc-sug" id="hcSug" hidden></div><div class="hc-types"><button type="button" data-qc="link"><i data-lucide="link"></i>Link</button><button type="button" data-qc="photo"><i data-lucide="image"></i>Photo</button><button type="button" data-qc="place"><i data-lucide="map-pin"></i>Place</button><button type="button" data-qc="voice"><i data-lucide="mic"></i>Voice</button><span class="priv-pill"><i data-lucide="lock"></i>Private to you</span></div></form>${it.length?recentStrip(it):""}
+${nextStepBar(inbox)}<form class="hero-cap" id="composer" data-thread=""><div class="hc-row"><input id="cmsg" aria-label="What do you want to remember?" placeholder="What do you want to remember?" autocomplete="off"><button class="send" aria-label="Save"><i data-lucide="arrow-up"></i></button></div><div class="hc-sug" id="hcSug" hidden></div><div class="hc-types"><button type="button" data-qc="link"><i data-lucide="link"></i>Link</button><button type="button" data-qc="photo"><i data-lucide="image"></i>Photo</button><button type="button" data-qc="place"><i data-lucide="map-pin"></i>Place</button><button type="button" data-qc="voice"><i data-lucide="mic"></i>Voice</button><span class="priv-pill"><i data-lucide="lock"></i>Private to you</span></div></form>${it.length?recentStrip(it):""}
 
 ${tab==="cats"?`<div class="home-h"><h2 class="d-only">Your categories</h2></div><div class="bento">${used.map(tile).join("")}<button class="bt m-only" style="--c:var(--accent)" data-go="collections"><span class="bt-top"><span class="bt-ic"><i data-lucide="folder-heart"></i></span>${S.collections.length?`<span class="bt-n">${S.collections.length}</span>`:""}</span><b>Collections</b><span class="bt-last">Trips, gift lists and more</span></button><button class="bt bt-add" data-newcat><span class="bt-add-ic"><i data-lucide="plus"></i></span><b>New category</b></button></div><div class="bt-empty d-only"><p>Start something new</p><div>${empty.map(x=>`<button data-activate="${x.c.id}"><i data-lucide="${x.c.icon}"></i>${x.c.name}</button>`).join("")}${IDEAS.filter(d=>!CATS.some(c=>c.name.toLowerCase()===d[0].toLowerCase())).slice(0,moreIdeas?99:6).map(d=>`<button data-idea="${d[0]}"><i data-lucide="${d[1]}"></i>${d[0]}</button>`).join("")}${moreIdeas?"":`<button data-moreideas>More ideas…</button>`}</div></div>`:`<div class="home-h"><h2>All saves</h2><span class="d-only">${seg}</span></div><div class="section-h" style="margin-top:0"><span class="note">${it.length} saves</span><span class="sh-r"><button class="link-btn" data-selmode>${sel?"Cancel":"Select"}</button>${layoutSeg()}</span></div>${cards(byNew(it))}`}`}
 const V={
@@ -1502,13 +1558,13 @@ settings(){const json=JSON.stringify(S);const kb=(json.length/1024).toFixed(0);c
  const shades=[["white","Clean white","linear-gradient(135deg,#ffffff 50%,#c4577a 50%)"],["blush","Dusty rose","linear-gradient(135deg,#fdf6f8 50%,#c4577a 50%)"],["pastel","Soft pastel","linear-gradient(135deg,#fdf6f8 50%,#f19fbd 50%)"],["hot","Hot pink","linear-gradient(135deg,#fdf6f8 50%,#e0307a 50%)"],["sage","Rose & sage","linear-gradient(135deg,#dbe8d4 50%,#d0668a 50%)"],["peach","Peach sorbet","linear-gradient(135deg,#fde4d6 50%,#ee7a6a 50%)"],["lilac","Lilac","linear-gradient(135deg,#e6dcf5 50%,#c165b9 50%)"],["midnight","Midnight pink","linear-gradient(135deg,#140a14 50%,#ff4f9a 50%)"]];
  return `<button class="back" data-go="home"><i data-lucide="chevron-left"></i>Back</button>`+`<div class="top"><div class="hello"><h1>Settings</h1></div></div>`+
  accountCard()+`<div class="set-card"><h2><i data-lucide="lock"></i> Your saves are private</h2><p class="note" style="margin:0">Only you can see what you save. Nothing is shared unless you choose to send it, and you can export everything anytime below.</p></div>`+
- `<div class="set-card"><h2>Look</h2><div class="looks"><button class="look" data-look="chels" aria-pressed="${S.accent!=="everyone"}"><span class="lk-sw"><i style="background:#c4577a"></i><i style="background:#5fd3b0"></i><i style="background:#ffb347"></i><i style="background:#b39cff"></i></span><b>For Chels</b><span>Dusty pink with soft sorbet colours</span></button><button class="look" data-look="everyone" aria-pressed="${S.accent==="everyone"}"><span class="lk-sw"><i style="background:#2f6bd8"></i><i style="background:#12a594"></i><i style="background:#f76b15"></i><i style="background:#8e4ec6"></i></span><b>For everyone</b><span>Calm blue with clear, balanced colours</span></button></div></div>`+
+ appearanceCard()+
  `<div class="set-card"><h2>Quick capture on your iPhone</h2><p class="note" style="margin:0 0 12px">Save in one tap without opening the app first. Preview of what you’ll set up:</p>
  <div class="wpre"><div class="w-sm"><span class="w-logo"><svg class="bm-logo" width="24" height="24" viewBox="0 0 40 44" aria-hidden="true"><path d="M8 4h24v36l-12-8-12 8z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 24s-6-3.5-6-7.5c0-1.8 1.4-3.2 3.2-3.2 1.3 0 2.3.8 2.8 1.7.5-.9 1.5-1.7 2.8-1.7 1.8 0 3.2 1.4 3.2 3.2 0 4-6 7.5-6 7.5z" fill="var(--accent)"/></svg></span><b>Remember that</b><span class="w-plus"><i data-lucide="plus"></i></span></div>
  <div class="w-md"><b>Remember that</b><div class="w-btns">${[["link","Link"],["camera","Photo"],["map-pin","Place"],["mic","Voice"]].map(x=>`<span><i data-lucide="${x[0]}"></i>${x[1]}</span>`).join("")}</div></div>
  <div class="w-lock"><i data-lucide="plus"></i></div></div>
  <p class="note">Home Screen widget, quick buttons, and the Action Button on newer iPhones. These work through Apple’s free Shortcuts app, which we’ll set up together in the build.</p></div>`+
- `<div class="set-card"><h2>Font style</h2><div class="fonts">${[["modern","Modern",'"Instrument Sans",sans-serif'],["clean","Clean",'"Figtree",sans-serif'],["geo","Geometric",'"Outfit",sans-serif'],["elegant","Elegant",'"Fraunces",serif'],["friendly","Friendly",'"Nunito",sans-serif']].map(f=>`<button class="fontopt" data-font="${f[0]}" aria-pressed="${(S.font||"modern")===f[0]}"><b style='font-family:${f[2]}'>Aa</b><span>${f[1]}</span></button>`).join("")}</div></div>`+
+ 
  
  `<div class="set-card"><h2>Category colours</h2><div class="seg"><button data-pal="sorbet" aria-pressed="${S.palette==="sorbet"}">Sorbet</button><button data-pal="balanced" aria-pressed="${S.palette==="balanced"}">Balanced</button><button data-pal="classic" aria-pressed="${S.palette==="classic"}">Classic</button></div></div>`+
  
@@ -1717,7 +1773,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if(ds.ncc){ncCol=ds.ncc;document.querySelectorAll(".swatch").forEach(s=>s.setAttribute("aria-pressed",s===t));return}
  if(t.id==="ncSave"){const n=$("#nc-name").value.trim();if(!n)return toast("Give it a name first");const ic=(IDEAS.find(x=>x[0].toLowerCase()===n.toLowerCase())||[])[1];if(addCat(n,ic,ncCol))closeSheet();return}
  if(ds.font){S.font=ds.font;save();return render()}
- if(ds.look){if(ds.look==="everyone"){S.accent="everyone";S.palette="balanced"}else{S.accent="white";S.palette="sorbet"}save();render();return toast(ds.look==="everyone"?"Switched to the everyone look":"Switched to Chels’s look")}
+ if(ds.look){const l=LOOKS.find(x=>x[0]===ds.look);if(l){S.accent=l[4];S.palette=l[5];save();render();return toast(l[1]+" look on")}}
+ if(ds.tsize){S.textSize=ds.tsize;save();return render()}
+ if("adhd" in ds){S.adhd=!S.adhd;save();render();return toast(S.adhd?"ADHD-friendly mode on":"ADHD-friendly mode off")}
  if(ds.hstyle){S.headStyle=ds.hstyle;save();render();if(!t.closest(".hdr-tabs"))toast("Header style changed. Open a category to see it.");return}
  if(ds.pal){S.palette=ds.pal;save();return render()}
  if(ds.htab){S.homeTab=ds.htab;save();return render()}
