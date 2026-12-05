@@ -1425,20 +1425,25 @@ function initSync(){if(!sbReady())return;try{sb=supabase.createClient(SB_URL,SB_
  sb.auth.onAuthStateChange((ev,ses)=>{const was=!!user;user=ses?ses.user:null;if(was!==!!user)render()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&user)pull()});
  window.addEventListener("online",()=>{if(user)pull()})}
-async function push(){if(!user)return;if(syncing){syncAgain=true;return}syncing=true;updSyncUI();try{
+async function push(){if(!user)return;if(syncing){syncAgain=true;return}syncing=true;updSyncUI();let changed=false;try{
  for(const i of S.items){if(i.img&&i.img.startsWith("data:")&&i.cimg!==imgSig(i.img)){const b=await (await fetch(i.img)).blob();const {error}=await sb.storage.from("images").upload(`${user.id}/${i.id}.jpg`,b,{upsert:true,contentType:"image/jpeg"});if(error)throw error;i.cimg=imgSig(i.img)}}
+ {const {data:cur,error:rerr}=await sb.from("user_state").select("state").eq("user_id",user.id).maybeSingle();if(rerr)throw rerr;
+  if(cur&&cur.state){const before=syncSig();merge(cur.state);resnap();if(syncSig()!==before){await fetchImgs();changed=true}}}
  const items=S.items.map(i=>({...i,img:i.img?"cloud":null}));const {items:_x,...meta}=S;
  const {error}=await sb.from("user_state").upsert({user_id:user.id,state:{v:1,items,meta},updated_at:new Date().toISOString()});if(error)throw error;
- lastSync=Date.now();syncErr=null;writeLocal()}catch(e){syncErr=(e&&e.message)||"couldn’t reach the server"}finally{syncing=false;updSyncUI();if(syncAgain){syncAgain=false;push()}}}
+ lastSync=Date.now();syncErr=null;writeLocal()}catch(e){syncErr=(e&&e.message)||"couldn’t reach the server"}finally{syncing=false;updSyncUI();if(changed){const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA/.test(a.tagName)&&a.value))render()}if(syncAgain){syncAgain=false;push()}}}
+function forget(ids){S.gone=S.gone||{};const t=Date.now();ids.forEach(id=>S.gone[id]=t);S.items=S.items.filter(i=>!ids.includes(i.id))}
+function syncSig(){return S.items.map(i=>i.id+":"+(i.u||0)).sort().join(",")+"|"+(S.mu||0)+"|"+Object.keys(S.gone||{}).length}
 function union(a,b){return [...new Set([...(a||[]),...(b||[])])]}
 function merge(cs){const map=new Map(S.items.map(i=>[i.id,i]));
  (cs.items||[]).forEach(ci=>{const li=map.get(ci.id);if(!li||(ci.u||0)>(li.u||0)){const img=ci.img==="cloud"?(li&&li.img&&li.img!=="cloud"&&li.cimg===ci.cimg?li.img:(IMG.get(ci.id)&&ci.cimg&&imgSig(IMG.get(ci.id))===ci.cimg?IMG.get(ci.id):"cloud")):null;map.set(ci.id,{...ci,img})}});
- S.items=[...map.values()];const cm=cs.meta||{};
+ const cm=cs.meta||{};const gone={...(cm.gone||{})};Object.entries(S.gone||{}).forEach(([k,v])=>{if(!gone[k]||v>gone[k])gone[k]=v});const old=Date.now()-180*864e5;Object.keys(gone).forEach(k=>{if(gone[k]<old)delete gone[k]});
+ S.items=[...map.values()].filter(i=>!gone[i.id]);
  const lists={collections:union(S.collections,cm.collections),active:union(S.active,cm.active),customCats:[...new Map([...(cm.customCats||[]),...(S.customCats||[])].map(c=>[c.id,c])).values()]};
  const subs={...(cm.subs||{})};Object.entries(S.subs||{}).forEach(([k,v])=>subs[k]=union(subs[k],v));
  const shares={...(cm.shares||{}),...(S.shares||{})};
  if((cm.mu||0)>(S.mu||0)){const keepKey={};Object.assign(S,cm,{items:S.items})}
- Object.assign(S,lists,{subs,shares});S.style="clean";
+ Object.assign(S,lists,{subs,shares,gone});S.style="clean";
  (S.customCats||[]).forEach(c=>{if(!catById(c.id))CATS.push({...c,c0:c.c})})}
 async function fetchImgs(){for(const i of S.items){if(i.img==="cloud"){try{const {data,error}=await sb.storage.from("images").download(`${user.id}/${i.id}.jpg`);if(error||!data){i.img=null;continue}
  const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(data)});i.img=url;i.cimg=imgSig(url)}catch(e){}}}}
@@ -1650,7 +1655,7 @@ function saveDraft(){readDraft();const d=draft;
  if(!d.title.trim()&&!d.link.trim()&&!d.img&&!d.notes.trim()){toast("Add a title, link or photo first");return}
  const g=guess(d);const item={id:"i"+Date.now(),f:Object.fromEntries(Object.entries(d.f||{}).filter(([k,v])=>v)),title:d.title.trim()||g.title,cat:d.cat,sub:d.cat?d.sub.trim():"",notes:d.notes.trim(),link:d.link.trim()?(d.link.startsWith("http")?d.link.trim():"https://"+d.link.trim()):"",img:d.img,
   place:d.locOn?d.place.trim():"",x:d.x,y:d.y,rating:0,coll:d.coll?[d.coll]:[],sug:d.sug||null,cover:d.cover||null,been:false,deleted:null,sample:false,created:Date.now(),h:110+Math.round(Math.random()*90)};
- S.items.unshift(item);save();closeSheet();render();pop(d.cat);toast(savedMsg(d.cat),true,()=>{S.items=S.items.filter(x=>x.id!==item.id);save();render()})}
+ S.items.unshift(item);save();closeSheet();render();pop(d.cat);toast(savedMsg(d.cat),true,()=>{forget([item.id]);save();render()})}
 
 function detail(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=catOf(i);const qp=encodeURIComponent(i.place||"");const ed=detailEdit;const F=fieldsFor(i.cat)||[],fv=i.f||{};
  const lab=(l)=>`<small>${esc(l)}</small>`;
@@ -1795,7 +1800,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
   const st=d&&d.state?d.state:(Array.isArray(d)?{...S,items:d}:null);if(!st||!Array.isArray(st.items))return toast("That doesn’t look like a Remember That backup");
   if(!t.classList.contains("armed")){t.classList.add("armed");$("#restoreT").textContent="Tap again to replace everything";return}
   const old=JSON.stringify(S);S=st;save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
- if(t.id==="clearSamples"){S.items=S.items.filter(i=>!i.sample);save();render();return toast("Samples removed")}
+ if(t.id==="clearSamples"){forget(S.items.filter(i=>i.sample).map(i=>i.id));save();render();return toast("Samples removed")}
  // capture sheet
  if(ds.type){readDraft();draft.type=draft.type===ds.type?"note":ds.type;return drawCapture()}
  if(ds.ccat){readDraft();draft.cat=draft.cat===ds.ccat?null:ds.ccat;draft.catOpen=false;if(draft.link){const n=applyLink(draft);if(n)draft.parsed=(draft.parsed||0)+n}return drawCapture()}
@@ -1841,7 +1846,7 @@ document.addEventListener("submit",e=>{
  const th=e.target.dataset.thread;let cat=th&&th!=="__inbox"&&catById(th)?th:null;
  if(e.target.classList.contains("hero-cap"))cat=hcCat===undefined?null:hcCat;
  S.items.unshift({id:"i"+Date.now(),title:isLink?g.title:v.slice(0,120),cat,sub:"",notes:"",link,img:null,place:"",x:15+Math.random()*70,y:12+Math.random()*60,rating:0,coll:ctx&&ctx.coll?[ctx.coll]:[],been:false,deleted:null,sample:false,created:Date.now(),h:120+Math.round(Math.random()*80),sug:cat?null:g.cat});
- const nid=S.items[0].id;save();hcCat=hcGuess=undefined;hcManual=false;sgAll=false;render();pop(cat);toast(savedMsg(cat),true,()=>{S.items=S.items.filter(x=>x.id!==nid);save();render()});const m=$("#cmsg");if(m)m.focus()});
+ const nid=S.items[0].id;save();hcCat=hcGuess=undefined;hcManual=false;sgAll=false;render();pop(cat);toast(savedMsg(cat),true,()=>{forget([nid]);save();render()});const m=$("#cmsg");if(m)m.focus()});
 document.addEventListener("click",e=>{const m=e.target.closest("#capMap");if(!m||!draft)return;const r=m.getBoundingClientRect();draft.x=Math.max(4,Math.min(96,Math.round((e.clientX-r.left)/r.width*100)));draft.y=Math.max(14,Math.min(98,Math.round((e.clientY-r.top)/r.height*100)));movePin();const pi=$("#c-place");if(pi&&!pi.value)pi.value="Pinned spot"});
 let lt;
 document.addEventListener("input",e=>{if(e.target.id==="c-link"){clearTimeout(lt);lt=setTimeout(()=>{if(!draft)return;readDraft();if(!draft.link||draft.link===draft.linkDone)return;const n=applyLink(draft);draft.parsed=(draft.parsed||0)+n;drawCapture();const l=$("#c-link");if(l){l.focus();try{l.setSelectionRange(l.value.length,l.value.length)}catch(x){}}},700)}if(e.target.id==="c-place"&&draft){const a=ADDR.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(a){draft.x=a[1];draft.y=a[2];movePin()}}if(e.target.id==="cmsg"&&e.target.closest(".hero-cap"))drawSug();if(e.target.id==="q"){q=e.target.value;runSearch()}});
