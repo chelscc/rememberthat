@@ -180,6 +180,30 @@ body.on-cat .tab-plus{background:var(--surface);color:var(--accent);box-shadow:0
 .md-row{display:flex;gap:8px;align-items:center}.md-row .in{flex:1}
 .md-cal{position:relative;flex:none;cursor:pointer}.md-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;pointer-events:none}
 .md-err{margin:4px 2px 0;font-size:12.5px;color:#b3261e;min-height:0}.md-err:empty{display:none}
+/* Settings: grouped lists */
+.sg-wrap{max-width:680px}
+.stg{margin:0 0 26px}
+.sg-h{font-size:13px!important;font-weight:600;color:var(--muted);margin:0 0 8px 14px!important;letter-spacing:0}
+.sg-list{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sg-row{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:10px 14px;text-align:left;font-size:15px;color:var(--ink);background:none;border:0;border-top:1px solid var(--line)}
+.sg-list>.sg-row:first-child,.sg-list>:first-child{border-top:0}
+button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
+.sg-l{flex:1;min-width:0;font-weight:500}.sg-sub{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+.sg-v{color:var(--muted);font-size:14.5px;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-chev{width:18px;height:18px;color:var(--muted);flex:none}
+.sg-act .sg-l{color:var(--accent);font-weight:600}.sg-danger .sg-l{color:#b3261e;font-weight:600}
+.sg-stack{flex-direction:column;align-items:stretch;gap:10px}
+.sg-inrow{display:flex;gap:8px}.sg-inrow .in{flex:1;min-width:0}.sg-inrow .btn{flex:none}
+.sg-seg{flex:none}.sg-seg button{min-height:34px;padding:0 12px;font-weight:600;font-size:13px}
+.sg-seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(40,24,40,.12)}
+.stg .looks2{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));margin:0}
+.stg .look2>span:last-child{display:none}.stg .look2 b{font-size:13.5px}
+.sg-sw{position:relative;flex:none}.sg-sw .sw-in{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sg-sw:has(.sw-in:checked){background:var(--accent)}.sg-sw:has(.sw-in:checked) span{left:22px}
+.sg-sw:has(.sw-in:focus-visible){outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
+.sg-foot{margin:8px 14px 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.sg-danger-btn{background:#b3261e!important;color:#fff!important}
+@media(max-width:560px){.sg-row:has(.sg-seg){flex-wrap:wrap}.sg-row:has(.sg-seg) .sg-l{flex-basis:100%}}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1140,7 +1164,8 @@ const esc=t=>String(t??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&
 const live=()=>S.items.filter(i=>!i.deleted);
 const catOf=i=>i.cat?catById(i.cat):NONE;
 const icons=()=>{try{lucide.createIcons()}catch(e){}};
-function applyAccent(){document.documentElement.dataset.font=S.font||"modern";CATS.forEach(c=>{if(c.c0===undefined)c.c0=c.c;if(c.k!==undefined){if(S.palette==="classic")c.c=c.c0;else if(S.palette==="balanced"&&BAL[c.k])c.c=BAL[c.k];else if(c.k<13)c.c=SORB[c.k]}const e=(S.catEdit||{})[c.id];if(e){if(e.name)c.name=e.name;if(e.c)c.c=e.c}});document.documentElement.dataset.pal=S.palette||"classic";document.documentElement.dataset.accent=S.accent;document.documentElement.dataset.style=S.style||"classic";const H=document.documentElement;H.dataset.size=S.textSize||"standard";H.dataset.adhd=S.adhd?"on":"off"}
+function normLook(){const okA=LOOKS.map(l=>l[4]);let ch=false;if(S.accent&&!okA.includes(S.accent)){S.accent="white";S.palette="sorbet";ch=true}if(S.font&&!FONTS.some(f=>f[0]===S.font)){S.font="modern";ch=true}if(S.adhd){S.adhd=false;ch=true}return ch}
+function applyAccent(){if(normLook())save();document.documentElement.dataset.font=S.font||"modern";CATS.forEach(c=>{if(c.c0===undefined)c.c0=c.c;if(c.k!==undefined){if(S.palette==="classic")c.c=c.c0;else if(S.palette==="balanced"&&BAL[c.k])c.c=BAL[c.k];else if(c.k<13)c.c=SORB[c.k]}const e=(S.catEdit||{})[c.id];if(e){if(e.name)c.name=e.name;if(e.c)c.c=e.c}});document.documentElement.dataset.pal=S.palette||"classic";document.documentElement.dataset.accent=S.accent;document.documentElement.dataset.style=S.style||"classic";const H=document.documentElement;H.dataset.size=S.textSize||"standard";H.dataset.adhd=S.adhd?"on":"off"}
 
 function greeting(){const n=new Date(),h=n.getHours(),wd=n.getDay();
   const P=h<5?["Still up","?"]:h<12?["Good morning",""]:h<17?["Good afternoon",""]:h<22?["Good evening",""]:["Night owl mode",""];const t=`${P[0]}, Chels${P[1]||"!"}`;
@@ -1164,6 +1189,7 @@ function mdApply(id,o,fromText){const h=document.getElementById(id),t=document.g
  if(!o){h.value="";if(e)e.textContent=t&&t.value.trim()?"Try a day and month, like 18 Dec or 18/12":"";return}
  h.value=mdIso(o);if(e)e.textContent="";if(t&&!fromText)t.value=niceDate(h.value);
  if(o.y){const yid=id.replace(/date$/,"year"),yi=document.getElementById(yid);if(yi){yi.value=o.y;const w=document.getElementById("w-"+yid);if(w)w.hidden=false}}}
+document.addEventListener("change",e=>{if(e.target.id!=="rsIn")return;const f=e.target.files&&e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const b=readBackup(String(rd.result||""));if(!b)return toast("That file isn’t a Remember That backup");restoreSheet(b)};rd.readAsText(f)});
 document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.md){const o=parseMD(t.value);if(o)mdApply(t.dataset.md,o,true);else{const h=document.getElementById(t.dataset.md),er=document.getElementById(t.dataset.md+"-e");if(h)h.value="";if(er)er.textContent=""}}if(t.dataset&&t.dataset.mdpick&&t.value){const [yy,mm,dd]=t.value.split("-").map(Number);mdApply(t.dataset.mdpick,{d:dd,m:mm,y:null})}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.md){const o=parseMD(t.value);mdApply(t.dataset.md,o,false)}if(t.dataset&&t.dataset.mdpick&&t.value){const [yy,mm,dd]=t.value.split("-").map(Number);mdApply(t.dataset.mdpick,{d:dd,m:mm,y:null})}});
 document.addEventListener("click",e=>{const l=e.target.closest(".md-cal");if(!l)return;const i=l.querySelector("input[type=date]");if(i&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){i.focus()}}});
@@ -1531,11 +1557,9 @@ function pop(cat){requestAnimationFrame(()=>{const el=document.querySelector(`.b
 function recentStrip(it){const r=byNew(it).slice(0,10);return `<section class="recent" aria-label="Recently saved"><div class="recent-h"><h2>Recently saved</h2><button class="link-btn" data-go="search">See all</button></div><div class="recent-row">${r.map(i=>`<button class="rc" data-open="${i.id}" style="--c:${catOf(i).c}">${ph(i,96,true)}${cardLabels(i)}</button>`).join("")}</div></section>`}
 const LOOKS=[["chels","For Chels","Dusty pink on white, sorbet colours",["#ffffff","#c4577a","#5fd3b0","#ffb347"],"white","sorbet"],
  ["blush","Blush","Soft pink background, dusty pink",["#fdf6f8","#c4577a","#f19fbd","#b39cff"],"blush","sorbet"],
- ["sage","Rose and sage","Fresh green with rose pink",["#f3f6f1","#d0668a","#a8e07a","#5fd3b0"],"sage","sorbet"],
- ["peach","Peach sorbet","Warm peach and coral",["#fff6f0","#ee7a6a","#ffb347","#ffd84d"],"peach","sorbet"],
  ["lilac","Lilac","Dreamy lilac and orchid",["#f7f4fc","#c165b9","#b39cff","#f59ad3"],"lilac","sorbet"],
  ["everyone","For everyone","Calm blue, clear and balanced",["#ffffff","#2f6bd8","#12a594","#f76b15"],"everyone","balanced"]];
-const FONTS=[["modern","Modern",'"Instrument Sans",sans-serif'],["clean","Clean",'"Figtree",sans-serif'],["geo","Geometric",'"Outfit",sans-serif'],["elegant","Elegant headings",'"Fraunces",serif'],["friendly","Rounded",'"Nunito",sans-serif'],["easy","Easy-read",'"Atkinson Hyperlegible",Verdana,sans-serif']];
+const FONTS=[["modern","Modern",'"Instrument Sans",sans-serif'],["clean","Clean",'"Figtree",sans-serif']];
 function curLook(){const l=LOOKS.find(x=>x[4]===(S.accent||"white"));return l?l[0]:"chels"}
 function appearanceCard(){const cl=curLook(),f=S.font||"modern",ts=S.textSize||"standard";
  return `<div class="set-card ap-card"><h2><i data-lucide="palette"></i>Appearance</h2>
@@ -1606,30 +1630,37 @@ collections(){const it=live();return topbar(`<h1>Collections</h1>`,"Group things
  `<div class="colls">${S.collections.map(n=>{const a=it.filter(i=>i.coll.includes(n));const cs=a.slice(0,4).map(i=>catOf(i).c);while(cs.length<4)cs.push("#d9c7cf");
  return `<button class="coll" data-coll="${esc(n)}">${a.length?`<div class="mosaic">${[0,1,2,3].map(k=>a[k]?ph(a[k],46):`<div class="mz"></div>`).join("")}</div>`:`<div class="mosaic empty" aria-hidden="true"><i data-lucide="folder-heart"></i></div>`}<b>${esc(n)}</b><small>${a.length} item${a.length===1?"":"s"}${((S.shares||{})[n]||[]).length?` · shared with ${((S.shares||{})[n]).map(m=>esc(m.name)).join(", ")}`:""}</small></button>`}).join("")}</div>`+
  (S.collections.length?"":`<div class="empty"><b>No collections yet</b>Make one for a trip, a gift list or anything that spans categories.</div>`)+`<div class="newcoll"><input class="in" id="newColl" aria-label="New collection name" placeholder="New collection, e.g. Japan trip"><button class="btn primary" style="flex:none" id="addColl">Add</button></div>`},
-settings(){const json=JSON.stringify(S);const kb=(json.length/1024).toFixed(0);const bin=S.items.filter(i=>i.deleted);
- const shades=[["white","Clean white","linear-gradient(135deg,#ffffff 50%,#c4577a 50%)"],["blush","Dusty rose","linear-gradient(135deg,#fdf6f8 50%,#c4577a 50%)"],["pastel","Soft pastel","linear-gradient(135deg,#fdf6f8 50%,#f19fbd 50%)"],["hot","Hot pink","linear-gradient(135deg,#fdf6f8 50%,#e0307a 50%)"],["sage","Rose & sage","linear-gradient(135deg,#dbe8d4 50%,#d0668a 50%)"],["peach","Peach sorbet","linear-gradient(135deg,#fde4d6 50%,#ee7a6a 50%)"],["lilac","Lilac","linear-gradient(135deg,#e6dcf5 50%,#c165b9 50%)"],["midnight","Midnight pink","linear-gradient(135deg,#140a14 50%,#ff4f9a 50%)"]];
- return `<button class="back" data-go="home"><i data-lucide="chevron-left"></i>Back</button>`+`<div class="top"><div class="hello"><h1>Settings</h1></div></div>`+
- accountCard()+`<div class="set-card"><h2><i data-lucide="lock"></i> Your saves are private</h2><p class="note" style="margin:0">Only you can see what you save. Nothing is shared unless you choose to send it, and you can export everything anytime below.</p></div>`+
- appearanceCard()+
- `<div class="set-card"><h2>Quick capture on your iPhone</h2><p class="note" style="margin:0 0 12px">Save in one tap without opening the app first. Preview of what you’ll set up:</p>
- <div class="wpre"><div class="w-sm"><span class="w-logo"><svg class="bm-logo" width="24" height="24" viewBox="0 0 40 44" aria-hidden="true"><path d="M8 4h24v36l-12-8-12 8z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M20 24s-6-3.5-6-7.5c0-1.8 1.4-3.2 3.2-3.2 1.3 0 2.3.8 2.8 1.7.5-.9 1.5-1.7 2.8-1.7 1.8 0 3.2 1.4 3.2 3.2 0 4-6 7.5-6 7.5z" fill="var(--accent)"/></svg></span><b>Remember that</b><span class="w-plus"><i data-lucide="plus"></i></span></div>
- <div class="w-md"><b>Remember that</b><div class="w-btns">${[["link","Link"],["camera","Photo"],["map-pin","Place"],["mic","Voice"]].map(x=>`<span><i data-lucide="${x[0]}"></i>${x[1]}</span>`).join("")}</div></div>
- <div class="w-lock"><i data-lucide="plus"></i></div></div>
- <p class="note">Home Screen widget, quick buttons, and the Action Button on newer iPhones. These work through Apple’s free Shortcuts app, which we’ll set up together in the build.</p></div>`+
- 
- 
- `<div class="set-card"><h2>Category colours</h2><div class="seg"><button data-pal="sorbet" aria-pressed="${S.palette==="sorbet"}">Sorbet</button><button data-pal="balanced" aria-pressed="${S.palette==="balanced"}">Balanced</button><button data-pal="classic" aria-pressed="${S.palette==="classic"}">Classic</button></div></div>`+
- 
- `<div class="set-card"><h2>Categories</h2>${CATS.map(c=>`<div class="catrow"><span class="sw-c" style="background:${c.c}"></span><span>${c.name}</span><span>${live().filter(i=>i.cat===c.id).length}</span></div>`).join("")}<p class="note">Open a category and tap the pencil to rename, recolour or delete it.</p></div>`+
- `<div class="set-card"><h2>Storage used</h2><div class="bar"><i style="width:${Math.min(100,kb/50)}%"></i></div><span class="note">${kb} KB on this device</span></div>`+
- `<div class="set-card"><h2>Bin</h2>${bin.length?bin.map(i=>`<div class="catrow"><span>${esc(i.title)}</span><span><button class="link-btn" data-restore="${i.id}">Restore</button></span></div>`).join(""):`<p class="note" style="margin:0">Empty. Deleted items stay here for 30 days.</p>`}</div>`+
- `<div class="set-card"><h2><i data-lucide="shield-check"></i> Backup &amp; restore</h2><p class="note" style="margin:0 0 10px">Before a big update, copy a backup and paste it into Notes. If anything ever goes missing, paste it back here. It includes your saves, categories, folders, collections and settings.</p>
- <label class="bk-opt"><input type="checkbox" id="bkImg"> Include photos <span class="note" style="margin:0">(makes the backup much bigger)</span></label>
- <div class="bk-row"><button class="btn" id="copyBackup"><i data-lucide="copy"></i>Copy backup</button></div>
- <label class="f" for="bkIn">Restore from a backup</label><textarea class="in" id="bkIn" placeholder="Paste your backup text here" style="min-height:70px"></textarea>
- <div class="bk-row"><button class="btn" id="restoreGo"><i data-lucide="rotate-ccw"></i><span id="restoreT">Restore</span></button></div></div>`}
+settings(){return settingsView()}
 };
 
+function sRow(label,right,attrs,cls){return `<${attrs?"button":"div"} class="sg-row${cls?" "+cls:""}" ${attrs||""}><span class="sg-l">${label}</span>${right||""}</${attrs?"button":"div"}>`}
+const CHEV=`<i data-lucide="chevron-right" class="sg-chev"></i>`;
+function acctGroup(){if(!sbReady())return "";
+ if(user)return `<section class="stg acct"><h2 class="sg-h">Account and sync</h2><div class="sg-list">${sRow("Signed in as",`<span class="sg-v">${esc(user.email||"")}</span>`)}${sRow("Sync",`<span class="sg-v sync-state">${esc(syncText())}</span>`)}<button class="sg-row sg-act" id="syncNow"><span class="sg-l">Sync now</span></button><button class="sg-row sg-danger" id="signOut"><span class="sg-l">Sign out</span></button></div><p class="sg-foot">Your saves are private. Only you can see them.</p></section>`;
+ return `<section class="stg acct"><h2 class="sg-h">Account and sync</h2><div class="sg-list"><div class="sg-row sg-stack">${otpEmail?`<label class="sg-l" for="otpIn">Enter the 6-digit code sent to ${esc(otpEmail)}</label><div class="sg-inrow"><input class="in" id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"><button class="btn primary" id="otpGo">Sign in</button></div><button class="link-btn" id="otpBack">Use a different email or send a new code</button>`:`<label class="sg-l" for="emIn">Sign in to keep your iPhone and Mac matched</label><div class="sg-inrow"><input class="in" id="emIn" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn primary" id="emGo">Email me a code</button></div>`}</div></div><p class="sg-foot">No password. We email you a code. Your saves are private, and only you can see them.</p></section>`}
+function settingsView(){const bin=S.items.filter(i=>i.deleted).length,kb=Math.round(JSON.stringify(S).length/1024);const cl=curLook(),f=S.font||"modern",ts=S.textSize||"standard";
+ const seg=(items,cur,attr,label)=>`<div class="seg sg-seg" role="group" aria-label="${label}">${items.map(x=>`<button ${attr}="${x[0]}" aria-pressed="${cur===x[0]}">${x[1]}</button>`).join("")}</div>`;
+ return `<button class="back" data-go="home"><i data-lucide="chevron-left"></i>Back</button><div class="top"><div class="hello"><h1>Settings</h1></div></div><div class="sg-wrap">`+acctGroup()+
+ `<section class="stg"><h2 class="sg-h">Appearance</h2><div class="sg-list">
+  <div class="sg-row sg-stack"><span class="sg-l">Look</span><div class="looks2" role="group" aria-label="Look">${LOOKS.map(l=>`<button class="look2" data-look="${l[0]}" aria-pressed="${cl===l[0]}"><span class="lk2-sw" aria-hidden="true">${l[3].map(c=>`<i style="background:${c}"></i>`).join("")}</span><b>${l[1]}</b></button>`).join("")}</div></div>
+  ${sRow("Font",seg(FONTS.map(x=>[x[0],x[1]]),f,"data-font","Font"))}
+  ${sRow("Text size",seg([["standard","Standard"],["large","Large"],["xl","Extra large"]],ts,"data-tsize","Text size"))}
+ </div></section>`+
+ `<section class="stg"><h2 class="sg-h">Your data</h2><div class="sg-list">
+  <button class="sg-row" id="dlBackup"><span class="sg-l">Download backup</span><i data-lucide="download" class="sg-chev"></i></button>
+  <label class="sg-row" for="bkImg"><span class="sg-l">Include photos in backup</span><span class="ap-sw sg-sw"><input type="checkbox" id="bkImg" class="sw-in"><span></span></span></label>
+  <button class="sg-row" id="rsFile"><span class="sg-l">Restore from file</span>${CHEV}</button><input type="file" id="rsIn" accept=".json,application/json" hidden>
+  <button class="sg-row" data-bin><span class="sg-l">Bin (${bin})</span>${CHEV}</button>
+ </div><p class="sg-foot">Backups save everything on this device to a file. This device uses ${kb} KB.</p></section></div>`}
+function binSheet(){const bin=S.items.filter(i=>i.deleted).sort((a,b)=>b.deleted-a.deleted);
+ openSheet(`<div class="sheet-h"><h2>Bin</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><div class="bin-list">${bin.length?`<div class="sg-list">${bin.map(i=>`<div class="sg-row"><span class="sg-l">${esc(i.title)}<small class="sg-sub">${esc(catOf(i).name)}</small></span><button class="link-btn" data-restore="${i.id}">Restore</button></div>`).join("")}</div><p class="sg-foot">Items stay in the Bin until you restore them.</p>`:`<p class="note" style="margin:8px 0">The Bin is empty.</p>`}</div>`)}
+function backupFile(){const inc=$("#bkImg")&&$("#bkImg").checked;const txt=JSON.stringify({app:"remember-that",v:1,at:new Date().toISOString(),state:{...S,items:S.items.map(i=>inc?i:{...i,img:null})}});
+ const d=new Date(),name=`remember-that-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
+ const url=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Backup downloaded ✓ Keep it in Files or iCloud Drive");return name}
+let pendingRestore=null;
+function readBackup(txt){let d;try{d=JSON.parse(txt)}catch(e){return null}const st=d&&d.state?d.state:(Array.isArray(d)?{...S,items:d}:null);if(!st||!Array.isArray(st.items))return null;return {st,at:d&&d.at}}
+function restoreSheet(b){pendingRestore=b.st;const when=b.at?new Date(b.at).toLocaleString("en-AU",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"an unknown date";
+ openSheet(`<div class="sheet-h"><h2>Restore this backup?</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><p class="note" style="margin:0 0 14px">From ${esc(when)}, with ${b.st.items.filter(i=>!i.deleted).length} saves. Everything on this device will be replaced by the backup.</p><div class="sheet-foot"><button class="btn" data-close>Cancel</button><button class="btn sg-danger-btn" id="rsGo">Replace and restore</button></div>`)}
 function sidebar(){const it=live(),inbox=it.filter(i=>!i.cat).length;const cur=v=>view===v?'aria-current="page"':"";
  const btn=(go,ic,label)=>`<button class="side-btn" data-go="${go}" ${cur(go)}><span class="ico"><i data-lucide="${ic}"></i></span>${label}</button>`;
  const shown=CATS.filter(c=>it.some(i=>i.cat===c.id)||(S.active||[]).includes(c.id)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1756,7 +1787,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if("edit" in ds)return editSheet();
  if("catdel" in ds)return delSheet();
  if(ds.sidefold){const id=ds.sidefold;S.sideOpen=S.sideOpen||{};S.sideOpen[id]=!sideShow(catById(id));save();return render()}
- if("signin" in ds){go("settings");setTimeout(()=>{const c=document.querySelector(".set-card.acct");if(c)c.scrollIntoView({block:"center"});const f=$("#emIn")||$("#otpIn");if(f)f.focus({preventScroll:true})},60);return}
+ if("signin" in ds){go("settings");setTimeout(()=>{const c=document.querySelector(".acct");if(c)c.scrollIntoView({block:"center"});const f=$("#emIn")||$("#otpIn");if(f)f.focus({preventScroll:true})},60);return}
  if("allcats" in ds){readDraft();draft.allCats=true;return drawCapture()}
  if("catmore" in ds){const k=ctx.coll?"collection":ctx.sub?"folder":"category";return openSheet(`<div class="sheet-h"><h2>${esc(ctx.coll||(ctx.sub?ctx.sub.split(" › ").pop():catById(ctx.cat).name))}</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><div class="menu-list"><button data-edit><i data-lucide="pencil"></i>Rename${k==="collection"?"":" or recolour"}</button><button class="danger" data-catdel><i data-lucide="trash-2"></i>Delete ${k}</button></div>`)}
  if(t.id==="delGo")return edApply(true);
@@ -1840,7 +1871,11 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if(ds.fav){const i=S.items.find(x=>x.id===ds.fav);i.fav=!i.fav;save();render();return toast(i.fav?"Added to favourites ♥":"Removed from favourites")}
  if(ds.share){const i=S.items.find(x=>x.id===ds.share);return copy(`${i.title}${i.place?"\n📍 "+i.place:""}${i.notes?"\n"+i.notes:""}${i.link?"\n"+i.link:""}\n(saved in Remember That)`,"Copied ✓ Paste it into a text")}
  if(ds.accept){const i=S.items.find(x=>x.id===ds.accept);i.cat=i.sug||guess(i).cat;save();render();const clear=!live().some(x=>!x.cat);return toast(clear?"Inbox all sorted ✨":"Moved to "+catById(i.cat).name+" ✓",clear)}
- if(ds.restore){const i=S.items.find(x=>x.id===ds.restore);i.deleted=null;save();toast("Restored ✓");return render()}
+ if(ds.restore){const i=S.items.find(x=>x.id===ds.restore);i.deleted=null;save();toast("Restored ✓");render();if(document.querySelector("#sheet.on .bin-list"))binSheet();return}
+ if("bin" in ds)return binSheet();
+ if(t.id==="dlBackup"){backupFile();return}
+ if(t.id==="rsFile"){const f=$("#rsIn");if(f){f.value="";f.click()}return}
+ if(t.id==="rsGo"){if(!pendingRestore)return;S=pendingRestore;pendingRestore=null;save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
  if(t.id==="addColl"){const v=$("#newColl").value.trim();if(v&&!S.collections.includes(v)){S.collections.push(v);save();render();toast("Collection added ✓")}return}
  if(t.id==="copyBackup"){const inc=$("#bkImg")&&$("#bkImg").checked;const txt=JSON.stringify({app:"remember-that",v:1,at:new Date().toISOString(),state:{...S,items:S.items.map(i=>inc?i:{...i,img:null})}});
   navigator.clipboard.writeText(txt).then(()=>toast("Backup copied ✓ Paste it into Notes to keep it safe")).catch(()=>{openSheet(`<div class="sheet-h"><h2>Your backup</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><p class="note" style="margin:0 0 8px">Copying was blocked here, so select all of this text and copy it yourself.</p><textarea class="in" id="bkOut" readonly style="min-height:200px;font-size:12px">${esc(txt)}</textarea>`);const o=$("#bkOut");if(o){o.focus();o.select()}});return}
