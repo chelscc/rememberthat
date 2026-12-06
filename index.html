@@ -220,6 +220,14 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .d-hero{position:relative}
 .d-find{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1e1a1c;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .d-find svg{width:15px;height:15px}.d-find:hover{background:#fff}
+#hcSug.hc-sug{align-items:stretch}.hc-photo{display:flex;gap:6px;width:100%}.hc-thumb{align-self:flex-start}
+.hc-photo button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:999px;background:var(--surface-2);border:0;font-weight:600;font-size:13.5px;color:var(--ink)}
+.hc-photo svg{color:var(--muted);flex:none}
+.hc-thumb{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px}
+.hc-tw{position:relative;flex:none;width:54px;height:54px}.hc-tw img{width:54px;height:54px;object-fit:cover;border-radius:12px;display:block}
+.hc-thx{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);border:2px solid var(--surface);font-size:14px;line-height:1;display:grid;place-items:center;padding:0}
+.hero-cap:has(#hcSug:not([hidden])) .hc-types{display:none}
+@media(min-width:900px){.hc-photo{max-width:420px}}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1564,11 +1572,16 @@ function openCard(v,cat){const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);captur
 let hcCat,hcGuess,hcManual=false,sgAll=false,moreIdeas=false;
 const EXAMPLES=["that dumpling place","Mia’s serum tip","a recipe reel","Jess’s show pick","a gift for Mum","the green café"];
 setInterval(()=>{const m=document.getElementById("cmsg");if(m&&m.closest(".hero-cap")&&!m.value&&document.activeElement!==m)m.placeholder="Remember "+EXAMPLES[Math.floor(Date.now()/3500)%EXAMPLES.length]+"…"},3500);
+let hcImg=null;
 function drawSug(){const box=$("#hcSug"),m=$("#cmsg");if(!box||!m)return;const v=m.value.trim();
-  if(!v){box.hidden=true;hcCat=hcGuess=undefined;hcManual=false;sgAll=false;return}
-  const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);hcGuess=guess({title:isLink?"":v,notes:"",link:isLink?v:""}).cat;hcCat=null;
+  if(!v&&!hcImg){box.hidden=true;hcCat=hcGuess=undefined;hcManual=false;sgAll=false;return}
+  const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);hcGuess=v?guess({title:isLink?"":v,notes:"",link:isLink?v:""}).cat:null;hcCat=null;
   const list=sgAll?[hcGuess,...CATS.map(c=>c.id).filter(id=>id!==hcGuess).sort((a,b)=>catById(a).name.localeCompare(catById(b).name))].filter(Boolean):[];
-  box.hidden=false;box.innerHTML=`<button type="button" class="btn primary hc-quick" id="hcQuick"><i data-lucide="inbox"></i>Quick save to Inbox</button><button type="button" class="hc-choose" data-sgmore aria-expanded="${sgAll}">${sgAll?"Hide categories":"Choose category"} <span aria-hidden="true">${sgAll?"‹":"›"}</span></button>${sgAll?`<div class="hc-cats" role="group" aria-label="Choose a category">${list.map(id=>{const c=catById(id);return `<button type="button" class="sg" data-sgc="${id}" style="--c:${c.c}"><i></i>${id===hcGuess?"✨ ":""}${esc(c.name)}</button>`}).join("")}</div>`:""}`;icons()}
+  box.hidden=false;box.innerHTML=`${hcImg?`<div class="hc-thumb"><span class="hc-tw"><img src="${hcImg}" alt="Photo to save"><button type="button" class="hc-thx" id="hcImgX" aria-label="Remove photo">×</button></span><span>Photo added</span></div>`:""}<div class="hc-photo" role="group" aria-label="Add a photo"><button type="button" id="hcUp"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Upload</button><button type="button" id="hcPaste"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>Paste</button><button type="button" id="hcFind"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Find</button><input type="file" id="hcFile" accept="image/*" hidden></div><button type="button" class="btn primary hc-quick" id="hcQuick"><i data-lucide="inbox"></i>Quick save to Inbox</button><button type="button" class="hc-choose" data-sgmore aria-expanded="${sgAll}">${sgAll?"Hide categories":"Choose category"} <span aria-hidden="true">${sgAll?"‹":"›"}</span></button>${sgAll?`<div class="hc-cats" role="group" aria-label="Choose a category">${list.map(id=>{const c=catById(id);return `<button type="button" class="sg" data-sgc="${id}" style="--c:${c.c}"><i></i>${id===hcGuess?"✨ ":""}${esc(c.name)}</button>`}).join("")}</div>`:""}`;icons()}
+function hcSetImg(blob){shrink(blob,url=>{hcImg=url;drawSug();toast("Photo added ✓")})}
+async function hcPasteImg(){try{if(!navigator.clipboard||!navigator.clipboard.read)return toast("Press and hold in the box, then tap Paste");const items=await navigator.clipboard.read();for(const it of items){const t=(it.types||[]).find(x=>/^image\//.test(x));if(t){hcSetImg(await it.getType(t));return}}toast("Copy a photo first")}catch(e){toast("Copy a photo first")}}
+document.addEventListener("change",e=>{if(e.target.id==="hcFile"&&e.target.files&&e.target.files[0])hcSetImg(e.target.files[0])});
+document.addEventListener("paste",e=>{if(!e.target||e.target.id!=="cmsg")return;const f=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type));if(!f)return;const file=f.getAsFile();if(!file)return;e.preventDefault();hcSetImg(file)});
 function pop(cat){requestAnimationFrame(()=>{const el=document.querySelector(`.bt[data-cat="${cat||"__inbox"}"]`)||document.querySelector(`[data-cat="${cat||"__inbox"}"]`);if(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}})}
 function recentStrip(it){const r=byNew(it).slice(0,10);return `<section class="recent" aria-label="Recently saved"><div class="recent-h"><h2>Recently saved</h2><button class="link-btn" data-go="search">See all</button></div><div class="recent-row">${r.map(i=>`<button class="rc" data-open="${i.id}" style="--c:${catOf(i).c}">${ph(i,96,true)}${cardLabels(i)}</button>`).join("")}</div></section>`}
 const LOOKS=[["chels","For Chels","Dusty pink on white, sorbet colours",["#ffffff","#c4577a","#5fd3b0","#ffb347"],"white","sorbet"],
@@ -1856,10 +1869,14 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if("quick" in ds||"qwclose" in ds)return toggleQuick();
  if(ds.tidy){live().filter(i=>!i.cat&&(i.sug||guess(i).cat)===ds.tidy).forEach(i=>i.cat=ds.tidy);save();render();const clear=!live().some(x=>!x.cat);return toast(clear?"Inbox all sorted ✨":"Moved to "+catById(ds.tidy).name+" ✓",clear)}
  if(t.id==="undoBtn"){if(undoFn)undoFn();undoFn=null;$("#toast").classList.remove("on","act");return}
- if(ds.sgc){if(ds.sgc!=="__none"){const m=$("#cmsg");return openCard(m?m.value.trim():"",ds.sgc)}hcCat=null;hcManual=true;sgAll=false;return drawSug()}
+ if(ds.sgc){if(ds.sgc!=="__none"){const m=$("#cmsg"),im=hcImg;hcImg=null;openCard(m?m.value.trim():"",ds.sgc);if(im){draft.img=im;drawCapture()}return}hcCat=null;hcManual=true;sgAll=false;return drawSug()}
  if(t.id==="hereBtn"){draft.x=50;draft.y=46;movePin();const pi=$("#c-place");if(pi)pi.value="Current location";return}
  if(t.id==="saveInbox"){readDraft();draft.sug=draft.cat;draft.cat=null;return saveDraft()}
  if("sgmore" in ds){sgAll=!sgAll;return drawSug()}
+ if(t.id==="hcUp"){const f=$("#hcFile");if(f){f.value="";f.click()}return}
+ if(t.id==="hcPaste"){hcPasteImg();return}
+ if(t.id==="hcFind"){const q=($("#cmsg").value||"").trim();window.open("https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q||"photo"),"_blank","noopener");return toast("Save or copy a picture you like, then tap Paste or Upload here.")}
+ if(t.id==="hcImgX"){hcImg=null;return drawSug()}
  if(t.id==="hcQuick"){hcCat=null;const f=$("#composer");if(f){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}return}
  if("moreideas" in ds){moreIdeas=true;return render()}
  if(t.id==="plusBtn"||"capture" in ds)return capture();
@@ -1955,12 +1972,13 @@ document.addEventListener("submit",e=>{
  if(e.target.id==="askForm"){e.preventDefault();const q=$("#askIn").value.trim();if(q){askLog.push({q},{a:answer(q)});drawAsk();setTimeout(()=>{const i=$("#askIn");if(i)i.focus()},60)}return}
  if(e.target.id==="qw"){e.preventDefault();const v=$("#qwIn").value.trim();if(!v)return;const isL=/^(https?:\/\/|www\.)\S+$/i.test(v);const ln=isL?(v.startsWith("http")?v:"https://"+v):"";const g=guess({title:isL?"":v,notes:"",link:ln});const p=parseLine(v);
   S.items.unshift({id:"i"+Date.now(),title:isL?g.title:v.slice(0,120),cat:null,sub:"",notes:"",link:ln,img:null,place:p.place||"",x:p.x||50,y:p.y||45,rating:0,coll:[],been:false,deleted:null,sample:false,created:Date.now(),h:140,sug:g.cat,f:p.f});save();$("#qwIn").value="";render();toast("Saved to Inbox ✓",true);return}
- if(e.target.id!=="composer")return;e.preventDefault();const v=$("#cmsg").value.trim();if(!v)return;
+ if(e.target.id!=="composer")return;e.preventDefault();const v=$("#cmsg").value.trim();if(!v&&!(e.target.classList.contains("hero-cap")&&hcImg))return;
  if(e.target.classList.contains("hero-cap")&&hcCat)return openCard(v,hcCat);
  const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);const link=isLink?(v.startsWith("http")?v:"https://"+v):"";const g=guess({title:isLink?"":v,notes:"",link});
  const th=e.target.dataset.thread;let cat=th&&th!=="__inbox"&&catById(th)?th:null;
  if(e.target.classList.contains("hero-cap"))cat=hcCat===undefined?null:hcCat;
- S.items.unshift({id:"i"+Date.now(),title:isLink?g.title:v.slice(0,120),cat,sub:"",notes:"",link,img:null,place:"",x:15+Math.random()*70,y:12+Math.random()*60,rating:0,coll:ctx&&ctx.coll?[ctx.coll]:[],been:false,deleted:null,sample:false,created:Date.now(),h:120+Math.round(Math.random()*80),sug:cat?null:g.cat});
+ const hImg=e.target.classList.contains("hero-cap")?hcImg:null;if(hImg)hcImg=null;
+ S.items.unshift({id:"i"+Date.now(),title:isLink?g.title:(v?v.slice(0,120):"Photo"),cat,sub:"",notes:"",link,img:hImg,place:"",x:15+Math.random()*70,y:12+Math.random()*60,rating:0,coll:ctx&&ctx.coll?[ctx.coll]:[],been:false,deleted:null,sample:false,created:Date.now(),h:120+Math.round(Math.random()*80),sug:cat?null:g.cat});
  const nid=S.items[0].id;save();hcCat=hcGuess=undefined;hcManual=false;sgAll=false;render();pop(cat);toast(savedMsg(cat),true,()=>{forget([nid]);save();render()});const m=$("#cmsg");if(m)m.focus()});
 document.addEventListener("click",e=>{const m=e.target.closest("#capMap");if(!m||!draft)return;const r=m.getBoundingClientRect();draft.x=Math.max(4,Math.min(96,Math.round((e.clientX-r.left)/r.width*100)));draft.y=Math.max(14,Math.min(98,Math.round((e.clientY-r.top)/r.height*100)));movePin();const pi=$("#c-place");if(pi&&!pi.value)pi.value="Pinned spot"});
 let lt;
