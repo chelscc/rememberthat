@@ -9,6 +9,12 @@ create table if not exists public.user_state (
 
 alter table public.user_state enable row level security;
 
+-- Access: only signed-in users can use this table (RLS above still limits them to their own row).
+-- Needed because "Grant API access to new tables automatically" is turned off.
+revoke all on table public.user_state from anon, public;
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.user_state to authenticated;
+
 drop policy if exists "Read own saves" on public.user_state;
 drop policy if exists "Add own saves" on public.user_state;
 drop policy if exists "Update own saves" on public.user_state;
@@ -17,6 +23,7 @@ create policy "Add own saves" on public.user_state for insert to authenticated w
 create policy "Update own saves" on public.user_state for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
 -- Private photo storage: each person can only reach their own folder.
+-- (Supabase already grants storage access to signed-in users; the policies below limit each person to their own folder.)
 insert into storage.buckets (id, name, public) values ('images', 'images', false)
 on conflict (id) do nothing;
 
