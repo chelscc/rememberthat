@@ -11,7 +11,17 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}
+/* Card labels sit UNDER the tile everywhere (also in the square desktop grid) */
+:root .lbls .lb-n{color:var(--ink)!important}
+:root .cv-uniform .grid .card .body{position:static!important;background:none!important;min-height:0}
+@media(min-width:601px){
+ .cv-uniform .grid{gap:16px 10px!important}
+ .cv-uniform .grid .card{aspect-ratio:auto!important;display:flex!important;flex-direction:column;overflow:visible!important;background:none!important}
+ .cv-uniform .grid .ph{position:relative!important;inset:auto!important;height:auto!important;aspect-ratio:1/1;border-radius:6px;overflow:hidden;flex:none}
+ .cv-uniform .grid .card .body{padding:8px 2px 0!important}
+}
+</style>
 <title>Remember That</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Atkinson+Hyperlegible:wght@400;700&family=Nunito:wght@400;600;700;800&family=Figtree:wght@500;600;700&family=Roboto:wght@400;500;700&family=Grand+Hotel&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;500;600;700&display=swap">
 <script src="lucide.min.js"></script>
@@ -159,6 +169,14 @@ body.on-cat .tab-plus{background:var(--surface);color:var(--accent);box-shadow:0
 .sync-banner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 14px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;line-height:1.35;min-height:44px}
 .sync-banner .sbn-t{flex:1}.sync-banner svg{width:18px;height:18px;color:var(--muted);flex:none}.sync-banner:hover{border-color:color-mix(in srgb,var(--ink) 20%,var(--line))}
 [data-adhd="on"] .sync-banner{font-size:15px}
+/* Card labels: same order everywhere: name, date (if any), category */
+:root .lbls{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+:root .lbls .lb-n{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:700;font-size:14px;line-height:1.3;color:var(--ink);margin:0}
+:root .lbls .lb-d{font-size:12.5px;font-weight:600;color:color-mix(in srgb,var(--ink) 78%,var(--bg))}
+:root .lbls .lb-c{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .lbls .lb-c::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
+:root .rc .lbls{margin-top:6px}:root .rc .lbls .lb-n{font-size:12.5px;line-height:1.25}:root .rc .lbls .lb-d{font-size:11.5px}:root .rc .lbls .lb-c{font-size:11.5px}
+:root .cv-uniform .grid .card .body{position:static;background:none;color:inherit}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1129,15 +1147,17 @@ function greeting(){const n=new Date(),h=n.getHours(),wd=n.getDay();
 
 function coverType(i){const cv=i.cover||{};if(cv.type&&cv.type!=="auto")return cv.type;if(i.place)return "map";if(i.cat&&catKey(i.cat)==="quotes")return "text";return "icon"}
 function niceDate(v){try{const d=new Date(v+"T00:00");return isNaN(d)?v:d.toLocaleDateString("en-AU",{day:"numeric",month:"long"})}catch(e){return v}}
-function ph(i,h){const c=catOf(i);if(!i.img&&i.cat==="birthdays"&&i.f&&i.f.date&&h>=80)return `<div class="ph cov-text cov-bday" style="--c:${(i.cover&&i.cover.color)||c.c};height:${h}px"><span><small>${esc(niceDate(i.f.date))}</small>${esc(i.title)}</span></div>`;if(i.img&&i.img!=="cloud")return `<div class="ph" style="--c:${c.c};height:${h}px"><img src="${i.img}" alt=""></div>`;let t=coverType(i);const col=(i.cover&&i.cover.color)||c.c;
- if(t==="text"&&h<80)t="icon";if(t==="map"&&(!i.place||relBase!==null))t="icon";
+function itemDate(i){const f=i.f||{};const v=f.date||f.renew||f.bday;return v?niceDate(v):""}
+function cardLabels(i){const c=catOf(i),d=itemDate(i);return `<span class="lbls"><b class="lb-n">${esc(i.title)}</b>${d?`<span class="lb-d">${esc(d)}</span>`:""}<span class="lb-c" style="--c:${c.c}">${esc(c.name)}${i.sub?` › ${esc(i.sub.split(" › ").pop())}`:""}</span></span>`}
+function ph(i,h,plain){const c=catOf(i);if(!plain&&!i.img&&i.cat==="birthdays"&&i.f&&i.f.date&&h>=80)return `<div class="ph cov-text cov-bday" style="--c:${(i.cover&&i.cover.color)||c.c};height:${h}px"><span><small>${esc(niceDate(i.f.date))}</small>${esc(i.title)}</span></div>`;if(i.img&&i.img!=="cloud")return `<div class="ph" style="--c:${c.c};height:${h}px"><img src="${i.img}" alt=""></div>`;let t=coverType(i);const col=(i.cover&&i.cover.color)||c.c;
+ if(t==="text"&&(h<80||plain))t="icon";if(t==="map"&&(!i.place||relBase!==null))t="icon";
  if(t==="text")return `<div class="ph cov-text" style="--c:${col};height:${h}px"><span>${esc(i.title)}</span></div>`;
  if(t==="map")return `<div class="ph cov-map" style="--c:${col};height:${h}px">${MAPSVG}<span class="pin" style="--c:${col};left:${i.x||50}%;top:${Math.max(32,i.y||45)}%"><i data-lucide="${c.icon}"></i></span></div>`;
  return `<div class="ph ${t==="pattern"?"cov-pat":"cov-icon"}" style="--c:${col};height:${h}px"><i data-lucide="${c.icon}"></i></div>`}
 let covOpenD=false,detailEdit=false;
 function coverPicker(o,pref){const cv=o.cover||{};const fid=pref==="d"?"d-img":"cov-img";
  return `<div class="covbox"><label class="f" style="margin-top:6px">Cover</label><p class="note" style="margin:0 0 8px">Pick a colour, or use your own image.</p><div class="cov-row"><div class="swatches sm" data-cov="${pref}">${SORB.map(x=>`<button type="button" class="swatch" data-covc="${x}" style="background:${x}" aria-pressed="${cv.color===x}" aria-label="Cover colour"></button>`).join("")}</div><label class="sg ghost cov-up" for="${fid}"><i data-lucide="image-plus"></i>Upload image</label><input type="file" id="${fid}" accept="image/*" hidden></div></div>`}
-function card(i){const c=catOf(i);const rel=relBase!==null&&i.sub&&i.sub!==relBase?(relBase?i.sub.slice(relBase.length+3):i.sub):"";const pinMode=S.style==="pin"&&(view==="home"||S.layout==="grid");return `<button class="card${sel&&sel.has(i.id)?" picked":""}" data-open="${i.id}" draggable="true">${sel?`<span class="selck"><i data-lucide="check"></i></span>`:""}<span class="pin-save">Open</span>${ph(i,pinMode?Math.round(i.h*1.35):S.layout==="grid"?i.h:56)}<div class="body"><b>${esc(i.title)}</b>${facts(i)?`<div class="facts">${esc(facts(i))}</div>`:""}<div class="meta">${i.remind?`<span class="rem" title="Reminder set"><i data-lucide="bell"></i></span>`:""}${relBase!==null?(rel?`<span class="fpill"><i data-lucide="folder"></i>${esc(rel)}</span>`:""):`<span class="chip-c" style="--c:${c.c}">${esc(i.sub||c.name)}</span>`}${i.rating?`<span class="stars">${"★".repeat(i.rating)}</span>`:""}${i.sample?`<span class="sample">Sample</span>`:""}</div></div></button>`}
+function card(i){const c=catOf(i);const rel=relBase!==null&&i.sub&&i.sub!==relBase?(relBase?i.sub.slice(relBase.length+3):i.sub):"";const pinMode=S.style==="pin"&&(view==="home"||S.layout==="grid");return `<button class="card${sel&&sel.has(i.id)?" picked":""}" data-open="${i.id}" draggable="true">${sel?`<span class="selck"><i data-lucide="check"></i></span>`:""}<span class="pin-save">Open</span>${ph(i,pinMode?Math.round(i.h*1.35):S.layout==="grid"?i.h:56,true)}<div class="body">${cardLabels(i)}</div></button>`}
 const EMPTY={places:["Nowhere saved yet","Next time somewhere catches your eye, drop a pin."],restaurants:["No restaurants yet","Heard about a good one? Save it before the name slips away."],cafes:["No cafes yet","Your next favourite flat white is out there."],shopping:["No shops yet","Save the little shops you don’t want to lose."],recipes:["No recipes yet","Screenshot it, save it, cook it one day."],products:["No products yet","Things you’re eyeing, all in one place."],shows:["Nothing to watch yet","Save the shows people won’t stop talking about."],books:["No books yet","Your to-read pile starts here."],gifts:["No gift ideas yet","Hear someone wish for something? Save it quietly."],people:["No one here yet","Little details about people you care about."],ideas:["No ideas yet","Shower thoughts welcome."],home:["Nothing for home yet","Paint colours, plants, that lamp you liked."],events:["No events yet","Gigs, markets and dates to look forward to."],birthdays:["No birthdays yet","Add one and never miss a card again."],lifeadmin:["Life admin is clear","Where things are, what’s due, who to call."],subscriptions:["No subscriptions yet","Track what you pay for and when it renews."]};
 function emptyState(msg){const k=view==="list"&&ctx&&ctx.cat&&ctx.cat!=="__inbox"?ctx.cat:null;const c=k?catById(k):null;const e=k&&EMPTY[k];
  if(msg)return `<div class="empty"><span class="empty-ic"><i data-lucide="search-x"></i></span><b>${msg}</b>Try fewer words, or a different filter.</div>`;
@@ -1486,7 +1506,7 @@ function drawSug(){const box=$("#hcSug"),m=$("#cmsg");if(!box||!m)return;const v
  const list=sgAll?CATS.map(c=>c.id):[...new Set([hcGuess,hcCat].filter(Boolean))];
  box.hidden=false;box.innerHTML=`<span class="sg-l">Where does it go?</span>${list.map(id=>{const c=catById(id);return `<button type="button" class="sg${hcCat===id?" on":""}" data-sgc="${id}" style="--c:${c.c}"><i></i>${esc(c.name)}</button>`}).join("")}<button type="button" class="sg${hcCat===null?" on":""}" data-sgc="__none">Inbox</button>${sgAll?"":`<button type="button" class="sg ghost" data-sgmore>Other…</button>`}`}
 function pop(cat){requestAnimationFrame(()=>{const el=document.querySelector(`.bt[data-cat="${cat||"__inbox"}"]`)||document.querySelector(`[data-cat="${cat||"__inbox"}"]`);if(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}})}
-function recentStrip(it){const r=byNew(it).slice(0,10);return `<section class="recent" aria-label="Recently saved"><div class="recent-h"><h2>Recently saved</h2><button class="link-btn" data-go="search">See all</button></div><div class="recent-row">${r.map(i=>`<button class="rc" data-open="${i.id}" style="--c:${catOf(i).c}">${ph(i,96)}${i.cat==="birthdays"&&!i.img&&i.f&&i.f.date?"":`<b>${esc(i.title)}</b>`}<small>${esc(catOf(i).name)}</small></button>`).join("")}</div></section>`}
+function recentStrip(it){const r=byNew(it).slice(0,10);return `<section class="recent" aria-label="Recently saved"><div class="recent-h"><h2>Recently saved</h2><button class="link-btn" data-go="search">See all</button></div><div class="recent-row">${r.map(i=>`<button class="rc" data-open="${i.id}" style="--c:${catOf(i).c}">${ph(i,96,true)}${cardLabels(i)}</button>`).join("")}</div></section>`}
 const LOOKS=[["chels","For Chels","Dusty pink on white, sorbet colours",["#ffffff","#c4577a","#5fd3b0","#ffb347"],"white","sorbet"],
  ["blush","Blush","Soft pink background, dusty pink",["#fdf6f8","#c4577a","#f19fbd","#b39cff"],"blush","sorbet"],
  ["sage","Rose and sage","Fresh green with rose pink",["#f3f6f1","#d0668a","#a8e07a","#5fd3b0"],"sage","sorbet"],
