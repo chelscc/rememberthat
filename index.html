@@ -156,6 +156,9 @@ body.on-cat .tab-plus{background:var(--surface);color:var(--accent);box-shadow:0
 .next-step .ns-t{flex:1;min-width:0}.next-step small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}.next-step b{font-size:17px}
 .next-step .btn{flex:none;padding:0 22px}
 .next-step.done{border-color:var(--line)}
+.sync-banner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 14px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;line-height:1.35;min-height:44px}
+.sync-banner .sbn-t{flex:1}.sync-banner svg{width:18px;height:18px;color:var(--muted);flex:none}.sync-banner:hover{border-color:color-mix(in srgb,var(--ink) 20%,var(--line))}
+[data-adhd="on"] .sync-banner{font-size:15px}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1415,13 +1418,15 @@ function shareSheet(){const n=ctx.coll,ms=(S.shares||{})[n]||[];openSheet(`<div 
 /* ---------- sign-in and sync ---------- */
 const SB_URL="https://mbnvcpaenngygqsszewp.supabase.co",SB_KEY="sb_publishable_gauxWjkPx41W-zT3rsE4gA_3WPz9MxD";
 let sb=null,user=null,syncing=false,syncAgain=false,syncT=null,lastSync=null,syncErr=null,otpEmail=null;
+let authKnown=false;
+function syncBanner(){if(!sbReady()||!authKnown||user)return "";return `<button class="sync-banner" data-signin><span aria-hidden="true">⚠️</span><span class="sbn-t">Not syncing. Sign in to keep your phone and Mac matched.</span><i data-lucide="chevron-right"></i></button>`}
 function sbReady(){return /^https:\/\//.test(SB_URL)&&!!window.supabase}
 function syncText(){return syncErr?"Sync problem: "+syncErr:syncing?"Syncing…":lastSync?"Synced "+new Date(lastSync).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}):"Not synced yet"}
 function updSyncUI(){document.querySelectorAll(".sync-state").forEach(el=>el.textContent=syncText())}
 function schedulePush(){if(!user)return;clearTimeout(syncT);syncT=setTimeout(push,1200)}
 function imgSig(v){return v.length+":"+v.slice(-24)}
 function initSync(){if(!sbReady())return;try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:(u,o)=>fetch(u,{...(o||{}),cache:"no-store"})}})}catch(e){return}
- sb.auth.getSession().then(({data})=>{user=data&&data.session?data.session.user:null;render();if(user)pull()});
+ sb.auth.getSession().then(({data})=>{user=data&&data.session?data.session.user:null;authKnown=true;render();if(user)pull()});
  sb.auth.onAuthStateChange((ev,ses)=>{const was=!!user;user=ses?ses.user:null;if(was!==!!user)render()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&user)pull()});
  window.addEventListener("online",()=>{if(user)pull()})}
@@ -1592,7 +1597,7 @@ function sidebar(){const it=live(),inbox=it.filter(i=>!i.cat).length;const cur=v
  <div class="side-cats">${shown.map(c=>{const hasF=catPaths(c.id).length,op=sideShow(c);return `<div class="side-row${hasF?" has-f":""}"><button class="side-btn sc-tint" style="--c:${c.c}" data-cat="${c.id}" data-drop="" data-dropcat="${c.id}" ${ctx&&ctx.cat===c.id&&!ctx.sub&&view==="list"?'aria-current="page"':""}><span class="d" style="background:${c.c}"></span>${esc(c.name)}<small>${it.filter(i=>i.cat===c.id).length||""}</small></button>${hasF?`<button class="side-fold" data-sidefold="${c.id}" aria-expanded="${op}" aria-label="${op?"Hide":"Show"} ${esc(c.name)} folders" title="${op?"Hide":"Show"} folders"><i data-lucide="chevron-${op?"down":"right"}"></i></button>`:""}</div>${op?sideTree(c):""}`}).join("")}</div>
  <div class="side-foot"><button class="side-btn" data-quick><span class="ico"><i data-lucide="zap"></i></span>Quick save window</button>${sbReady()?(user?`<div class="sync-pill"><i data-lucide="cloud"></i><span class="sync-state">${esc(syncText())}</span></div>`:`<button class="side-btn" data-go="settings"><span class="ico"><i data-lucide="cloud"></i></span>Sign in to sync</button>`):""}${btn("settings","settings","Settings")}</div>`}
 
-function render(){applyAccent();$("#main").innerHTML=`<div class="view">${V[view]()}</div>`;sidebar();
+function render(){applyAccent();$("#main").innerHTML=`${syncBanner()}<div class="view">${V[view]()}</div>`;sidebar();
  const inb=view==="list"&&ctx&&ctx.cat==="__inbox";document.querySelectorAll(".tab").forEach(t=>t.toggleAttribute("aria-current",t.dataset.cat==="__inbox"?inb:(t.dataset.go===view||(!inb&&view==="list"&&t.dataset.go===(ctx&&ctx.from||"home")))));
  {const tb=$("#tabBadge");if(tb){const n=live().filter(i=>!i.cat).length;tb.hidden=!n;tb.textContent=n}}
  document.body.classList.toggle("on-cat",view==="list"&&!!ctx&&((ctx.cat&&ctx.cat!=="__inbox")||!!ctx.coll));document.querySelectorAll(".tab[aria-current]").forEach(t=>t.setAttribute("aria-current","page"));
@@ -1709,6 +1714,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if("edit" in ds)return editSheet();
  if("catdel" in ds)return delSheet();
  if(ds.sidefold){const id=ds.sidefold;S.sideOpen=S.sideOpen||{};S.sideOpen[id]=!sideShow(catById(id));save();return render()}
+ if("signin" in ds){go("settings");setTimeout(()=>{const c=document.querySelector(".set-card.acct");if(c)c.scrollIntoView({block:"center"});const f=$("#emIn")||$("#otpIn");if(f)f.focus({preventScroll:true})},60);return}
  if("allcats" in ds){readDraft();draft.allCats=true;return drawCapture()}
  if("catmore" in ds){const k=ctx.coll?"collection":ctx.sub?"folder":"category";return openSheet(`<div class="sheet-h"><h2>${esc(ctx.coll||(ctx.sub?ctx.sub.split(" › ").pop():catById(ctx.cat).name))}</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><div class="menu-list"><button data-edit><i data-lucide="pencil"></i>Rename${k==="collection"?"":" or recolour"}</button><button class="danger" data-catdel><i data-lucide="trash-2"></i>Delete ${k}</button></div>`)}
  if(t.id==="delGo")return edApply(true);
