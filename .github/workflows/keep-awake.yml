@@ -1,0 +1,54 @@
+# Keeps the free Supabase project awake and this scheduled task switched on.
+# - Every 3 days: one tiny read to Supabase using ONLY the public (publishable) key.
+# - GitHub turns off scheduled tasks after 60 days with no repo activity, so if main
+#   has had no commits for 45 days, this adds an empty "keep-awake" commit.
+name: Keep awake
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"   # 03:17 UTC every 3 days (about 2pm Sydney)
+  workflow_dispatch: {}        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write              # only needed for the occasional empty commit
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SB_URL: https://mbnvcpaenngygqsszewp.supabase.co
+      SB_KEY: sb_publishable_gauxWjkPx41W-zT3rsE4gA_3WPz9MxD   # public key, safe to share
+    steps:
+      - name: Tiny read to Supabase
+        run: |
+          # Reads at most 1 row. Not signed in, so row-level security returns nothing private:
+          # an empty result or "permission denied" both mean the database answered.
+          code=$(curl -s -o body.txt -w "%{http_code}" \
+            "$SB_URL/rest/v1/user_state?select=user_id&limit=1" \
+            -H "apikey: $SB_KEY")
+          echo "Supabase answered with HTTP $code"
+          head -c 200 body.txt; echo
+          if [ "$code" -ge 500 ] || [ "$code" = "000" ]; then
+            echo "Supabase did not answer properly"; exit 1
+          fi
+
+      - name: Check out (for the 60-day rule)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Empty commit if main has been quiet for 45+ days
+        run: |
+          last=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          days=$(( (now - last) / 86400 ))
+          echo "Last commit was $days days ago"
+          if [ "$days" -ge 45 ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "Keep awake (no repo activity for $days days)"
+            git push
+          else
+            echo "Recent activity, no commit needed"
+          fi
