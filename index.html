@@ -210,6 +210,13 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .oa-after{margin:12px 0 0}.oa-reset{margin:10px 0 0;color:var(--muted)!important;font-weight:600}
 .sg-danger-btn{background:#b3261e!important;color:#fff!important}
 @media(max-width:560px){.sg-row:has(.sg-seg){flex-wrap:wrap}.sg-row:has(.sg-seg) .sg-l{flex-basis:100%}}
+.hc-sug{flex-direction:column;align-items:stretch;gap:8px}
+.hc-quick{width:100%;justify-content:center;min-height:48px;font-size:15px}
+.hc-choose{align-self:center;background:none;border:0;color:var(--muted);font-weight:600;font-size:14px;padding:6px 10px;min-height:36px;border-radius:999px}
+.hc-choose:hover{color:var(--ink)}
+.hc-cats{display:flex;flex-wrap:wrap;gap:6px}
+.hero-cap:has(#hcSug:not([hidden])) .send{display:none}
+@media(min-width:900px){.hc-quick{width:auto;align-self:flex-start;padding:0 22px}.hc-choose{align-self:flex-start}}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1555,10 +1562,10 @@ let hcCat,hcGuess,hcManual=false,sgAll=false,moreIdeas=false;
 const EXAMPLES=["that dumpling place","Mia’s serum tip","a recipe reel","Jess’s show pick","a gift for Mum","the green café"];
 setInterval(()=>{const m=document.getElementById("cmsg");if(m&&m.closest(".hero-cap")&&!m.value&&document.activeElement!==m)m.placeholder="Remember "+EXAMPLES[Math.floor(Date.now()/3500)%EXAMPLES.length]+"…"},3500);
 function drawSug(){const box=$("#hcSug"),m=$("#cmsg");if(!box||!m)return;const v=m.value.trim();
- if(!v){box.hidden=true;hcCat=hcGuess=undefined;hcManual=false;sgAll=false;return}
- const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);hcGuess=guess({title:isLink?"":v,notes:"",link:isLink?v:""}).cat;if(!hcManual)hcCat=hcGuess;
- const list=sgAll?CATS.map(c=>c.id):[...new Set([hcGuess,hcCat].filter(Boolean))];
- box.hidden=false;box.innerHTML=`<span class="sg-l">Where does it go?</span>${list.map(id=>{const c=catById(id);return `<button type="button" class="sg${hcCat===id?" on":""}" data-sgc="${id}" style="--c:${c.c}"><i></i>${esc(c.name)}</button>`}).join("")}<button type="button" class="sg${hcCat===null?" on":""}" data-sgc="__none">Inbox</button>${sgAll?"":`<button type="button" class="sg ghost" data-sgmore>Other…</button>`}`}
+  if(!v){box.hidden=true;hcCat=hcGuess=undefined;hcManual=false;sgAll=false;return}
+  const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);hcGuess=guess({title:isLink?"":v,notes:"",link:isLink?v:""}).cat;hcCat=null;
+  const list=sgAll?[hcGuess,...CATS.map(c=>c.id).filter(id=>id!==hcGuess).sort((a,b)=>catById(a).name.localeCompare(catById(b).name))].filter(Boolean):[];
+  box.hidden=false;box.innerHTML=`<button type="button" class="btn primary hc-quick" id="hcQuick"><i data-lucide="inbox"></i>Quick save to Inbox</button><button type="button" class="hc-choose" data-sgmore aria-expanded="${sgAll}">${sgAll?"Hide categories":"Choose category"} <span aria-hidden="true">${sgAll?"‹":"›"}</span></button>${sgAll?`<div class="hc-cats" role="group" aria-label="Choose a category">${list.map(id=>{const c=catById(id);return `<button type="button" class="sg" data-sgc="${id}" style="--c:${c.c}"><i></i>${id===hcGuess?"✨ ":""}${esc(c.name)}</button>`}).join("")}</div>`:""}`;icons()}
 function pop(cat){requestAnimationFrame(()=>{const el=document.querySelector(`.bt[data-cat="${cat||"__inbox"}"]`)||document.querySelector(`[data-cat="${cat||"__inbox"}"]`);if(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}})}
 function recentStrip(it){const r=byNew(it).slice(0,10);return `<section class="recent" aria-label="Recently saved"><div class="recent-h"><h2>Recently saved</h2><button class="link-btn" data-go="search">See all</button></div><div class="recent-row">${r.map(i=>`<button class="rc" data-open="${i.id}" style="--c:${catOf(i).c}">${ph(i,96,true)}${cardLabels(i)}</button>`).join("")}</div></section>`}
 const LOOKS=[["chels","For Chels","Dusty pink on white, sorbet colours",["#ffffff","#c4577a","#5fd3b0","#ffb347"],"white","sorbet"],
@@ -1849,7 +1856,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if(ds.sgc){if(ds.sgc!=="__none"){const m=$("#cmsg");return openCard(m?m.value.trim():"",ds.sgc)}hcCat=null;hcManual=true;sgAll=false;return drawSug()}
  if(t.id==="hereBtn"){draft.x=50;draft.y=46;movePin();const pi=$("#c-place");if(pi)pi.value="Current location";return}
  if(t.id==="saveInbox"){readDraft();draft.sug=draft.cat;draft.cat=null;return saveDraft()}
- if("sgmore" in ds){sgAll=true;return drawSug()}
+ if("sgmore" in ds){sgAll=!sgAll;return drawSug()}
+ if(t.id==="hcQuick"){hcCat=null;const f=$("#composer");if(f){if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event("submit",{cancelable:true,bubbles:true}))}return}
  if("moreideas" in ds){moreIdeas=true;return render()}
  if(t.id==="plusBtn"||"capture" in ds)return capture();
  if(ds.qc)return capture(ds.qc);
