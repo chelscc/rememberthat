@@ -1811,9 +1811,13 @@ function render(){applyAccent();$("#main").innerHTML=`${syncBanner()}<div class=
  if(S.style==="chat"&&view==="list")window.scrollTo(0,document.body.scrollHeight);}
 function go(v,c){view=v;ctx=c||null;window.scrollTo(0,0);render()}
 
-function runSearch(){const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+const fold=t=>String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function searchText(i){const f=i.f||{},F=fieldsFor(i.cat)||[];const parts=[i.title,i.notes,i.sub,i.place,i.link,catOf(i).name,...(i.coll||[])];
+ Object.entries(f).forEach(([k,v])=>{if(v==null||v==="")return;parts.push(v);const fd=F.find(x=>x[0]===k);if(fd&&(fd[2]==="date"||fd[2]==="md"))parts.push(niceDate(v));if(k.startsWith("x:"))parts.push(k.slice(2))});
+ return fold(parts.filter(Boolean).join(" \n "))}
+function runSearch(){const words=fold(q).split(/\s+/).filter(Boolean);
  let arr=live().filter(i=>(!sFilter||i.cat===sFilter)&&(!sRating||i.rating>=sRating));
- if(words.length)arr=arr.filter(i=>{const hay=[i.title,i.notes,i.sub,i.place,catOf(i).name,...i.coll].join(" ").toLowerCase();return words.every(w=>hay.includes(w))});
+ if(words.length)arr=arr.filter(i=>{const hay=searchText(i);return words.every(w=>hay.includes(w))});
  $("#results").innerHTML=cards(byNew(arr),words.length||arr!==live()?"No matches for that":"");icons()}
 
 /* ---------- sheets ---------- */
