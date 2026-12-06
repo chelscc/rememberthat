@@ -1434,7 +1434,7 @@ function applyLink(d){const r=readLink(d.link||"");if(!r)return 0;let n=0;d.f=d.
  if(!d.title&&r.title){d.title=r.title;n++}
  const F=(d.cat&&fieldsFor(d.cat))||[],has=k=>F.some(f=>f[0]===k);
  if(!r.social){if(has("store")&&!d.f.store){d.f.store=r.store;n++}if(has("buy")&&!d.f.buy){d.f.buy=r.link;n++}}
- else{if(has("source")&&!d.f.source&&r.store==="Instagram"){d.f.source="Reel";n++}if(!d.notes)d.notes="Saved from "+r.store}
+ else{if(has("source")&&!d.f.source&&r.store==="Instagram"){d.f.source="Reel";n++}}
  if(r.place&&!d.place){d.place=r.place;d.locOn=true;n++}
  d.linkRead=r.store;d.linkDone=d.link;return n}
 const TAGS={places:"Spots to visit",restaurants:"Places to eat",cafes:"Coffee and brunch spots",shopping:"Things to buy",recipes:"Meals to cook",products:"Things worth buying",shows:"What to watch next",books:"What to read next",gifts:"Ideas for me and others",people:"Names and little details",ideas:"Thoughts to come back to",home:"All things home",events:"Things on soon",birthdays:"Never miss a birthday",lifeadmin:"Bills, accounts and paperwork",subscriptions:"What you pay for regularly",
@@ -2079,7 +2079,21 @@ const SHORTCUT_URL="";            // paste the shared iCloud Shortcut link here
 const APP_URL="https://chelscc.github.io/rememberthat/";
 let myCode=null,codeArm=false,incBusy=false;
 async function loadCode(make){if(!user||!sb)return null;try{const {data}=await sb.from("save_codes").select("code").eq("user_id",user.id).maybeSingle();if(data&&data.code)return myCode=data.code;if(make){const r=await sb.rpc("reset_save_code");if(!r.error&&r.data)return myCode=r.data}}catch(e){}return null}
-function bookmarklet(){const js=`(()=>{const A='${APP_URL}',u=location.href;let q='save='+encodeURIComponent(u);try{if(/(^|\\.)(instagram|facebook)\\.com$/.test(location.hostname)){const m=n=>{const e=document.querySelector('meta[property="'+n+'"]')||document.querySelector('meta[name="'+n+'"]');return e?(e.content||''):''};const h=document.querySelector('article h1,[data-ad-preview="message"],[data-ad-comet-preview="message"]');const add=(k,v)=>{if(v)q+='&'+k+'='+encodeURIComponent(String(v).slice(0,2200))};add('cap',h?h.innerText:'');add('ogd',m('og:description'));add('ogt',m('og:title'));add('img',m('og:image'))}}catch(e){}window.open(A+'?'+q,'_blank')})()`;return "javascript:"+js}
+/* The Mac bookmark. Runs on the page you're viewing, so it must stay self-contained. */
+function bmCode(A){var u=location.href,q="save="+encodeURIComponent(u),pic=null;
+ try{if(/(^|\.)(instagram|facebook)\.com$/.test(location.hostname)){
+  var m=function(n){var e=document.querySelector('meta[property="'+n+'"]')||document.querySelector('meta[name="'+n+'"]');return e?(e.content||""):""};
+  var h=document.querySelector('article h1,[data-ad-preview="message"],[data-ad-comet-preview="message"]');
+  var add=function(k,v){if(v)q+="&"+k+"="+encodeURIComponent(String(v).slice(0,2200))};
+  add("cap",h?h.innerText:"");add("ogd",m("og:description"));add("ogt",m("og:title"));add("img",m("og:image"));
+  var best=null,area=0;[].slice.call(document.querySelectorAll("article img, [role=dialog] img, img")).forEach(function(im){var r=im.getBoundingClientRect(),a=r.width*r.height;if(im.complete&&im.naturalWidth>200&&a>area&&r.width>150){best=im;area=a}});
+  var vid=document.querySelector("article video[poster], video[poster]");
+  var draw=function(src){return new Promise(function(ok,no){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){try{var k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.72))}catch(e){no(e)}};im.onerror=no;im.src=src})};
+  var srcs=[best&&(best.currentSrc||best.src),vid&&vid.poster,m("og:image")].filter(Boolean);
+  pic=srcs.reduce(function(p,s){return p.catch(function(){return draw(s)})},Promise.reject())}}catch(e){}
+ var w=window.open(A+"?"+q,"_blank");
+ if(pic&&w)pic.then(function(d){var n=0,t=setInterval(function(){try{w.postMessage({rt:"cover",link:u,img:d},new URL(A).origin)}catch(e){}if(++n>40)clearInterval(t)},500);window.addEventListener("message",function(e){if(e.data==="rt-ack")clearInterval(t)})}).catch(function(){})}
+function bookmarklet(){return "javascript:("+bmCode.toString().replace(/\s*\n\s*/g," ")+")('"+APP_URL+"')"}
 function otherAppsSheet(){const signed=!!user;const masked=myCode?myCode.slice(0,6)+"••••••"+myCode.slice(-4):"";
  openSheet(`<div class="sheet-h"><h2>Save from other apps</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div>
  <section class="oa"><h3><i data-lucide="smartphone"></i>iPhone</h3>${signed?`<ol class="oa-steps">
@@ -2112,12 +2126,18 @@ function captionFrom(p){const clean=t=>(t||"").replace(/\s+/g," ").trim();let c=
  const d=clean(p.get("ogd"));return d&&!/^\d[\d,.kKmM]*\s+(likes?|comments?|followers)/i.test(d)?d:""}
 function shortTitle(t,n){if(t.length<=n)return t;const cut=t.slice(0,n);const sp=cut.lastIndexOf(" ");return (sp>n*.6?cut.slice(0,sp):cut).replace(/[\s,.;:!-]+$/,"")+"…"}
 async function copyCover(url){try{if(!/^https:\/\//i.test(url)||/\.(mp4|mov|webm|m3u8)(\?|$)/i.test(url))return null;const r=await fetch(url,{mode:"cors",credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)return null;const b=await r.blob();if(!/^image\//.test(b.type))return null;return await new Promise(res=>shrink(b,res))}catch(e){return null}}
+let pendingCover=null;
+window.addEventListener("message",e=>{const d=e.data;if(!d||d.rt!=="cover"||!pendingCover||d.link!==pendingCover)return;
+ if(!/^https:\/\/([\w-]+\.)*(instagram|facebook)\.com$/.test(e.origin))return;
+ try{e.source&&e.source.postMessage("rt-ack",e.origin)}catch(_){}
+ if(typeof d.img!=="string"||!/^data:image\/(jpeg|png|webp);base64,/.test(d.img)||d.img.length>3e6)return;
+ pendingCover=null;if(!draft||draft.link!==d.link)return;readDraft();draft.img=d.img;drawCapture();toast("Cover picture added ✓")});
 function openSharedLink(){let p;try{p=new URLSearchParams(location.search)}catch(e){return}const raw=p.get("save");if(raw===null)return;
  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
  const v=(raw||"").trim();const m=v.match(/https?:\/\/[^\s<>"]+/i);const link=m?m[0]:(/^www\.\S+$/i.test(v)?"https://"+v:"");const extra=(m?v.replace(m[0],""):(link?"":v)).trim();
  capture(link?"link":"note");draft.link=link;if(link){if(extra)draft.notes=extra.slice(0,500);applyLink(draft);draft.linkDone=link}else if(extra)draft.title=extra.slice(0,120);
- const cap=link?captionFrom(p):"";if(cap){draft.title=shortTitle(cap,60);draft.notes=cap.slice(0,2200)}
- const img=link?(p.get("img")||""):"";if(img){copyCover(img).then(d=>{if(!draft||draft.link!==link)return;if(d){if(!draft.img){readDraft();draft.img=d;drawCapture();toast("Cover picture added ✓")}}else toast("Couldn’t copy the picture. The link is saved.")})}
+ const cap=link?captionFrom(p):"";if(cap)draft.title=shortTitle(cap,60);pendingCover=link||null;
+ const img=link?(p.get("img")||""):"";if(img){copyCover(img).then(d=>{if(!draft||draft.link!==link)return;if(d){if(!draft.img){pendingCover=null;readDraft();draft.img=d;drawCapture();toast("Cover picture added ✓")}}else setTimeout(()=>{if(draft&&draft.link===link&&!draft.img)toast("Couldn’t copy the picture. The link is saved. Use Change photo to add one.")},4000)})}
  drawCapture();toast(link?"Link added. Pick a category, then save.":"Added. Pick a category, then save.")}
 idbOpen().then(idbAll).then(()=>{S.items.forEach(i=>{if(i.img==="idb")i.img=IMG.get(i.id)||null});resnap();render();initSync();initQuick();openSharedLink()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
