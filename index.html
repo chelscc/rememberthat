@@ -1413,14 +1413,14 @@ function shareSheet(){const n=ctx.coll,ms=(S.shares||{})[n]||[];openSheet(`<div 
  <div class="sheet-foot"><button class="btn" data-close>Done</button><button class="btn primary" id="shInvite"><i data-lucide="send"></i>Invite</button></div>`)}
 
 /* ---------- sign-in and sync ---------- */
-const SB_URL="__SB_URL__",SB_KEY="__SB_KEY__";
+const SB_URL="https://mbnvcpaenngygqsszewp.supabase.co",SB_KEY="sb_publishable_gauxWjkPx41W-zT3rsE4gA_3WPz9MxD";
 let sb=null,user=null,syncing=false,syncAgain=false,syncT=null,lastSync=null,syncErr=null,otpEmail=null;
 function sbReady(){return /^https:\/\//.test(SB_URL)&&!!window.supabase}
 function syncText(){return syncErr?"Sync problem: "+syncErr:syncing?"Syncing…":lastSync?"Synced "+new Date(lastSync).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}):"Not synced yet"}
 function updSyncUI(){document.querySelectorAll(".sync-state").forEach(el=>el.textContent=syncText())}
 function schedulePush(){if(!user)return;clearTimeout(syncT);syncT=setTimeout(push,1200)}
 function imgSig(v){return v.length+":"+v.slice(-24)}
-function initSync(){if(!sbReady())return;try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}})}catch(e){return}
+function initSync(){if(!sbReady())return;try{sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false},global:{fetch:(u,o)=>fetch(u,{...(o||{}),cache:"no-store"})}})}catch(e){return}
  sb.auth.getSession().then(({data})=>{user=data&&data.session?data.session.user:null;render();if(user)pull()});
  sb.auth.onAuthStateChange((ev,ses)=>{const was=!!user;user=ses?ses.user:null;if(was!==!!user)render()});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&user)pull()});
