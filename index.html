@@ -219,7 +219,13 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 @media(min-width:900px){.hc-quick{width:auto;align-self:flex-start;padding:0 22px}.hc-choose{align-self:flex-start}}
 .d-hero{position:relative}
 .d-find{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1e1a1c;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.d-find svg{width:15px;height:15px}.d-find:hover{background:#fff}
+.d-find svg{width:15px;height:15px}.d-find{border:0;cursor:pointer;z-index:2}
+.d-coverbtn{position:absolute;inset:0;z-index:1;background:none;border:0;cursor:pointer;border-radius:inherit}.d-hero .d-x{z-index:3}
+.d-pmenu:not([hidden]){display:block;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(40,20,30,.14);padding:6px;margin:-6px 0 14px}
+.d-pmenu>button,.d-pmenu>a{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:9px 10px;border-radius:10px;border:0;background:none;font-weight:600;font-size:14.5px;color:var(--ink);text-align:left;text-decoration:none}
+.d-pmenu>button:hover,.d-pmenu>a:hover{background:var(--surface-2)}.d-pmenu svg{width:17px;height:17px;color:var(--muted)}
+.d-pmenu .dp-rm,.d-pmenu .dp-rm svg{color:#b3261e}
+.d-plink{display:flex;gap:8px;padding:4px 6px 8px}.d-plink .in{flex:1;min-width:0}.d-plink .btn{flex:none}.d-find:hover{background:#fff}
 #hcSug.hc-sug{align-items:stretch}.hc-photo{display:flex;gap:6px;width:100%}.hc-thumb{align-self:flex-start}
 .hc-photo button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:999px;background:var(--surface-2);border:0;font-weight:600;font-size:13.5px;color:var(--ink)}
 .hc-photo svg{color:var(--muted);flex:none}
@@ -1620,7 +1626,11 @@ function topCats(g){const cnt={};live().forEach(i=>{if(i.cat)cnt[i.cat]=(cnt[i.c
 function allCatsSheet(){const g=hcGuess;const all=[...CATS].sort((a,b)=>a.name.localeCompare(b.name));
  openSheet(`<div class="sheet-h"><h2>Choose a category</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><div class="allcats" role="group" aria-label="All categories">${g?catPill(g,g):""}${all.filter(c=>c.id!==g).map(c=>catPill(c.id,g)).join("")}<button type="button" class="sg ghost" data-newcat><i data-lucide="plus"></i>New category</button></div>`)}
 function hcSetImg(blob){shrink(blob,url=>{hcImg=url;drawSug();toast("Photo added ✓")})}
-async function hcPasteImg(){try{if(!navigator.clipboard||!navigator.clipboard.read)return toast("Press and hold in the box, then tap Paste");const items=await navigator.clipboard.read();for(const it of items){const t=(it.types||[]).find(x=>/^image\//.test(x));if(t){hcSetImg(await it.getType(t));return}}toast("Copy a photo first")}catch(e){toast("Copy a photo first")}}
+async function clipImage(){if(!navigator.clipboard||!navigator.clipboard.read)return "unsupported";try{const items=await navigator.clipboard.read();for(const it of items){const t=(it.types||[]).find(x=>/^image\//.test(x));if(t)return await it.getType(t)}}catch(e){}return null}
+async function hcPasteImg(){const b=await clipImage();if(b==="unsupported")return toast("Press and hold in the box, then tap Paste");if(!b)return toast("Copy a photo first");hcSetImg(b)}
+function setItemPhoto(id,dataUrl){const i=S.items.find(x=>x.id===id);if(!i)return;i.img=dataUrl;save();render();detail(id);toast(dataUrl?"Photo updated ✓":"Photo removed")}
+function itemPhotoFrom(id,blob){shrink(blob,d=>setItemPhoto(id,d))}
+document.addEventListener("change",e=>{if(e.target.id==="dPFile"&&e.target.files&&e.target.files[0]){const mm=$("#dPMenu");if(mm)itemPhotoFrom(mm.dataset.item,e.target.files[0])}});
 document.addEventListener("change",e=>{if(e.target.id==="hcFile"&&e.target.files&&e.target.files[0])hcSetImg(e.target.files[0])});
 document.addEventListener("paste",e=>{if(!e.target||e.target.id!=="cmsg")return;const f=[...((e.clipboardData&&e.clipboardData.items)||[])].find(x=>x.kind==="file"&&/^image\//.test(x.type));if(!f)return;const file=f.getAsFile();if(!file)return;e.preventDefault();hcSetImg(file)});
 function pop(cat){requestAnimationFrame(()=>{const el=document.querySelector(`.bt[data-cat="${cat||"__inbox"}"]`)||document.querySelector(`[data-cat="${cat||"__inbox"}"]`);if(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}})}
@@ -1826,7 +1836,8 @@ function detail(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=catO
  <label class="f" for="d-notes">Notes</label><textarea class="in" id="d-notes" data-notes="${i.id}">${esc(i.notes)}</textarea>
  <label class="f" for="d-cat">Category</label><select class="in" id="d-cat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
  <label class="f">Collections</label><div class="chips" style="flex-wrap:wrap">${S.collections.map(n=>`<button class="fchip" data-tc="${esc(n)}" aria-pressed="${i.coll.includes(n)}">${esc(n)}</button>`).join("")}</div>`;
- openSheet(`<div class="d-hero">${ph(i,i.img?220:132)}<button class="icon-btn d-x" data-close aria-label="Close"><i data-lucide="x"></i></button>${i.title?`<a class="d-find" id="dFind" href="https://www.google.com/search?tbm=isch&amp;q=${encodeURIComponent(i.title)}" target="_blank" rel="noopener noreferrer"><i data-lucide="search"></i>Find a photo</a>`:""}</div>
+ openSheet(`<div class="d-hero">${ph(i,i.img?220:132)}<button class="icon-btn d-x" data-close aria-label="Close"><i data-lucide="x"></i></button><button type="button" class="d-coverbtn" data-chphoto="${i.id}" aria-label="Change photo"></button><button type="button" class="d-find" data-chphoto="${i.id}" aria-haspopup="true"><i data-lucide="camera"></i>Change photo</button></div>
+ <div class="d-pmenu" id="dPMenu" data-item="${i.id}" role="menu" hidden><button type="button" role="menuitem" data-dp="upload"><i data-lucide="upload"></i>Upload</button><button type="button" role="menuitem" data-dp="paste"><i data-lucide="clipboard"></i>Paste photo</button><button type="button" role="menuitem" data-dp="link"><i data-lucide="link"></i>Paste image link</button><div class="d-plink" id="dPLink" hidden><input class="in" id="dImgUrl" type="url" inputmode="url" placeholder="https://…/photo.jpg" aria-label="Image link"><button type="button" class="btn" id="dImgUrlGo">Add</button></div><a role="menuitem" href="https://www.google.com/search?tbm=isch&amp;q=${encodeURIComponent(i.title||"photo")}" target="_blank" rel="noopener noreferrer" data-dp="find"><i data-lucide="search"></i>Find a photo</a>${i.img?`<button type="button" role="menuitem" class="dp-rm" data-dp="remove"><i data-lucide="trash-2"></i>Remove photo</button>`:""}<input type="file" id="dPFile" accept="image/*" hidden></div>
  <div class="d-crumb"><span class="chip-c" style="--c:${c.c}">${esc(c.name)}${i.sub?" › "+esc(i.sub):""}</span><span class="note" style="margin:0">Saved ${new Date(i.created).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})}</span></div>
  <h2 class="d-title">${esc(i.title)}</h2>
  ${["birthdays","lifeadmin","subscriptions"].includes(i.cat)?"":rateHTML(i)}
@@ -1914,6 +1925,13 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if(t.id==="hereBtn"){draft.x=50;draft.y=46;movePin();const pi=$("#c-place");if(pi)pi.value="Current location";return}
  if(t.id==="saveInbox"){readDraft();draft.sug=draft.cat;draft.cat=null;return saveDraft()}
  if("sgmore" in ds){sgAll=!sgAll;return drawSug()}
+ if(ds.chphoto){const mm=$("#dPMenu");if(mm){mm.hidden=!mm.hidden;if(!mm.hidden){const f=mm.querySelector("button");if(f)f.focus()}}return}
+ if(ds.dp&&ds.dp!=="find"){const mm=$("#dPMenu"),id=mm&&mm.dataset.item;if(!id)return;const k=ds.dp;
+  if(k==="upload"){const f=$("#dPFile");if(f){f.value="";f.click()}return}
+  if(k==="paste"){clipImage().then(b=>{if(b==="unsupported")return toast("Copy a photo first, then try again");if(!b)return toast("Copy a photo first");itemPhotoFrom(id,b)});return}
+  if(k==="link"){const l=$("#dPLink");if(l){l.hidden=false;const u=$("#dImgUrl");if(u){u.focus();if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(tx=>{tx=(tx||"").trim();if(/^https?:\/\//i.test(tx)&&!u.value)u.value=tx}).catch(()=>{})}}return}
+  if(k==="remove"){setItemPhoto(id,null);return}}
+ if(t.id==="dImgUrlGo"){const mm=$("#dPMenu"),id=mm&&mm.dataset.item,u=($("#dImgUrl").value||"").trim();if(!/^https?:\/\//i.test(u))return toast("Paste a link that starts with https://");t.disabled=true;copyCover(u.replace(/^http:/i,"https:")).then(d=>{t.disabled=false;if(d)setItemPhoto(id,d);else toast("That site blocks copying. Right-click the image, choose Copy Image, then use Paste photo.")});return}
  if(t.id==="hcPlus"){const mm=$("#hcMenu");if(mm){const o=mm.hidden;mm.hidden=!o;t.setAttribute("aria-expanded",String(o));if(o){const f=mm.querySelector("button");if(f)f.focus()}}return}
  if(ds.hm){const mm=$("#hcMenu");if(mm)mm.hidden=true;const pb=$("#hcPlus");if(pb)pb.setAttribute("aria-expanded","false");const k=ds.hm;
   if(k==="upload"){const f=$("#hcFile");if(f){f.value="";f.click()}return}
@@ -2065,7 +2083,7 @@ async function pullIncoming(){if(!user||!sb||incBusy)return;incBusy=true;try{
 document.addEventListener("click",e=>{const mm=document.getElementById("hcMenu");if(mm&&!mm.hidden&&!e.target.closest("#hcMenu,#hcPlus")){mm.hidden=true;const pb=document.getElementById("hcPlus");if(pb)pb.setAttribute("aria-expanded","false")}},true);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){const mm=document.getElementById("hcMenu");if(mm&&!mm.hidden){mm.hidden=true;e.stopPropagation();const pb=document.getElementById("hcPlus");if(pb){pb.setAttribute("aria-expanded","false");pb.focus()}}}},true);
 document.addEventListener("click",e=>{if(e.target.closest("#oaBm")){e.preventDefault();toast("Drag this button to your bookmarks bar")}},true);
-document.addEventListener("click",e=>{if(e.target.closest("#dFind"))setTimeout(()=>toast("Save a picture you like, then come back and tap Edit, then Upload image."),300)},true);
+document.addEventListener("click",e=>{if(e.target.closest("[data-dp=find]"))setTimeout(()=>toast("Copy or save a picture you like, then come back and tap Change photo."),300)},true);
 function initQuick(){if(!sb)return;sb.auth.onAuthStateChange((ev,ses)=>{if(ses)setTimeout(pullIncoming,1200);else myCode=null});document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullIncoming()})}
 function captionFrom(p){const clean=t=>(t||"").replace(/\s+/g," ").trim();let c=clean(p.get("cap"));if(c)return c;
  for(const k of ["ogt","ogd"]){const v=clean(p.get(k));if(!v)continue;const m=v.match(/[“"](.+)[”"]\s*\.?\s*$/s)||v.match(/:\s*[“"](.+)[”"]/s);if(m&&m[1].trim())return m[1].trim()}
