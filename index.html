@@ -203,6 +203,11 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .sg-sw:has(.sw-in:focus-visible){outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
 .sg-foot{margin:8px 14px 0;font-size:12.5px;color:var(--muted);line-height:1.45}
 .rs-more{display:block;margin:14px auto 0;color:var(--muted)!important;font-weight:600}.rs-warn{background:color-mix(in srgb,#b3261e 7%,var(--surface));border:1px solid color-mix(in srgb,#b3261e 30%,var(--line));border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.45}.rs-warn p{margin:0 0 8px}.rs-warn p:last-child{margin:0}
+.oa{margin:0 0 18px}.oa h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0 0 10px}.oa h3 svg{width:18px;height:18px;color:var(--accent)}
+.oa-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.4}.oa-steps li>span{display:block}
+.oa-code{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.oa-code code{font:600 14px ui-monospace,Menlo,monospace;background:var(--surface-2);padding:9px 12px;border-radius:10px;letter-spacing:.02em}
+.oa-steps .btn{display:inline-flex;margin-top:8px;text-decoration:none}.oa-bm{border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));cursor:grab}
+.oa-reset{margin:12px 0 0;color:var(--muted)!important;font-weight:600}
 .sg-danger-btn{background:#b3261e!important;color:#fff!important}
 @media(max-width:560px){.sg-row:has(.sg-seg){flex-wrap:wrap}.sg-row:has(.sg-seg) .sg-l{flex-basis:100%}}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
@@ -1637,8 +1642,8 @@ settings(){return settingsView()}
 function sRow(label,right,attrs,cls){return `<${attrs?"button":"div"} class="sg-row${cls?" "+cls:""}" ${attrs||""}><span class="sg-l">${label}</span>${right||""}</${attrs?"button":"div"}>`}
 const CHEV=`<i data-lucide="chevron-right" class="sg-chev"></i>`;
 function acctGroup(){if(!sbReady())return "";
- if(user)return `<section class="stg acct"><h2 class="sg-h">Account and sync</h2><div class="sg-list">${sRow("Signed in as",`<span class="sg-v">${esc(user.email||"")}</span>`)}${sRow("Sync",`<span class="sg-v sync-state">${esc(syncText())}</span>`)}<button class="sg-row sg-act" id="syncNow"><span class="sg-l">Sync now</span></button><button class="sg-row sg-danger" id="signOut"><span class="sg-l">Sign out</span></button></div><p class="sg-foot">Your saves are private. Only you can see them.</p></section>`;
- return `<section class="stg acct"><h2 class="sg-h">Account and sync</h2><div class="sg-list"><div class="sg-row sg-stack">${otpEmail?`<label class="sg-l" for="otpIn">Enter the 6-digit code sent to ${esc(otpEmail)}</label><div class="sg-inrow"><input class="in" id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"><button class="btn primary" id="otpGo">Sign in</button></div><button class="link-btn" id="otpBack">Use a different email or send a new code</button>`:`<label class="sg-l" for="emIn">Sign in to keep your iPhone and Mac matched</label><div class="sg-inrow"><input class="in" id="emIn" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn primary" id="emGo">Email me a code</button></div>`}</div></div><p class="sg-foot">No password. We email you a code. Your saves are private, and only you can see them.</p></section>`}
+ if(user)return `<section class="stg acct"><h2 class="sg-h">Account and sync</h2><div class="sg-list">${sRow("Signed in as",`<span class="sg-v">${esc(user.email||"")}</span>`)}${sRow("Sync",`<span class="sg-v sync-state">${esc(syncText())}</span>`)}<button class="sg-row" data-otherapps><span class="sg-l">Save from other apps</span>${CHEV}</button><button class="sg-row sg-act" id="syncNow"><span class="sg-l">Sync now</span></button><button class="sg-row sg-danger" id="signOut"><span class="sg-l">Sign out</span></button></div><p class="sg-foot">Your saves are private. Only you can see them.</p></section>`;
+ return `<section class="stg acct"><h2 class="sg-h">Account and sync</h2><div class="sg-list"><div class="sg-row sg-stack">${otpEmail?`<label class="sg-l" for="otpIn">Enter the 6-digit code sent to ${esc(otpEmail)}</label><div class="sg-inrow"><input class="in" id="otpIn" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456"><button class="btn primary" id="otpGo">Sign in</button></div><button class="link-btn" id="otpBack">Use a different email or send a new code</button>`:`<label class="sg-l" for="emIn">Sign in to keep your iPhone and Mac matched</label><div class="sg-inrow"><input class="in" id="emIn" type="email" autocomplete="email" placeholder="you@example.com"><button class="btn primary" id="emGo">Email me a code</button></div>`}</div><button class="sg-row" data-otherapps><span class="sg-l">Save from other apps</span>${CHEV}</button></div><p class="sg-foot">No password. We email you a code. Your saves are private, and only you can see them.</p></section>`}
 function settingsView(){const bin=S.items.filter(i=>i.deleted).length,kb=Math.round(JSON.stringify(S).length/1024);const cl=curLook(),f=S.font||"modern",ts=S.textSize||"standard";
  const seg=(items,cur,attr,label)=>`<div class="seg sg-seg" role="group" aria-label="${label}">${items.map(x=>`<button ${attr}="${x[0]}" aria-pressed="${cur===x[0]}">${x[1]}</button>`).join("")}</div>`;
  return `<button class="back" data-go="home"><i data-lucide="chevron-left"></i>Back</button><div class="top"><div class="hello"><h1>Settings</h1></div></div><div class="sg-wrap">`+acctGroup()+
@@ -1883,6 +1888,10 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if(ds.accept){const i=S.items.find(x=>x.id===ds.accept);i.cat=i.sug||guess(i).cat;save();render();const clear=!live().some(x=>!x.cat);return toast(clear?"Inbox all sorted ✨":"Moved to "+catById(i.cat).name+" ✓",clear)}
  if(ds.restore){const i=S.items.find(x=>x.id===ds.restore);i.deleted=null;save();toast("Restored ✓");render();if(document.querySelector("#sheet.on .bin-list"))binSheet();return}
  if("bin" in ds)return binSheet();
+ if("otherapps" in ds){codeArm=false;return otherAppsSheet()}
+ if(t.id==="oaCopy"){if(!myCode)return;navigator.clipboard.writeText(myCode).then(()=>toast("Code copied ✓")).catch(()=>toast("Couldn’t copy. Try again."));return}
+ if(t.id==="oaReset"){if(!codeArm){codeArm=true;return otherAppsSheet()}codeArm=false;sb.rpc("reset_save_code").then(r=>{if(r.error)return toast("Couldn’t make a new code. Try again.");myCode=r.data;otherAppsSheet();toast("New code made. Copy it into your shortcut.")});return}
+
  if(t.id==="dlBackup"){backupFile();return}
  if(t.id==="rsFile"){const f=$("#rsIn");if(f){f.value="";f.click()}return}
  if(t.id==="rsAdd"){if(!pendingRestore)return;const n=restoreAdd(pendingRestore);pendingRestore=null;save();closeSheet();render();return toast(`Added ${n} save${n===1?"":"s"} from your backup ✓`,true)}
@@ -1947,12 +1956,39 @@ let lt;
 document.addEventListener("input",e=>{if(e.target.id==="c-link"){clearTimeout(lt);lt=setTimeout(()=>{if(!draft)return;readDraft();if(!draft.link||draft.link===draft.linkDone)return;const n=applyLink(draft);draft.parsed=(draft.parsed||0)+n;drawCapture();const l=$("#c-link");if(l){l.focus();try{l.setSelectionRange(l.value.length,l.value.length)}catch(x){}}},700)}if(e.target.id==="c-place"&&draft){const a=ADDR.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(a){draft.x=a[1];draft.y=a[2];movePin()}}if(e.target.id==="cmsg"&&e.target.closest(".hero-cap"))drawSug();if(e.target.id==="q"){q=e.target.value;runSearch()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="homeSearch"&&e.key==="Enter"){q=e.target.value;go("search")}if(e.key==="Escape"){if(sv){sv=null;drawStory();render()}else closeSheet()}if(sv&&e.key==="ArrowRight")step(1);if(sv&&e.key==="ArrowLeft")step(-1)});
 $("#scrim").addEventListener("click",closeSheet);
+/* ---------- Save from other apps (Quick save) ---------- */
+const SHORTCUT_URL="";            // paste the shared iCloud Shortcut link here
+const APP_URL="https://chelscc.github.io/rememberthat/";
+let myCode=null,codeArm=false,incBusy=false;
+async function loadCode(make){if(!user||!sb)return null;try{const {data}=await sb.from("save_codes").select("code").eq("user_id",user.id).maybeSingle();if(data&&data.code)return myCode=data.code;if(make){const r=await sb.rpc("reset_save_code");if(!r.error&&r.data)return myCode=r.data}}catch(e){}return null}
+function bookmarklet(){return `javascript:(()=>{window.open('${APP_URL}?save='+encodeURIComponent(location.href),'_blank')})()`}
+function otherAppsSheet(){const signed=!!user;const masked=myCode?myCode.slice(0,6)+"••••••"+myCode.slice(-4):"";
+ openSheet(`<div class="sheet-h"><h2>Save from other apps</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div>
+ <section class="oa"><h3><i data-lucide="smartphone"></i>iPhone</h3>${signed?`<ol class="oa-steps">
+  <li><span>Copy your save code.</span><div class="oa-code"><code>${myCode?esc(masked):"Getting your code…"}</code><button class="btn" id="oaCopy"${myCode?"":" disabled"}><i data-lucide="copy"></i>Copy my code</button></div></li>
+  <li><span>Add the shortcut, and paste your code when it asks.</span>${SHORTCUT_URL?`<a class="btn primary" id="oaAdd" href="${esc(SHORTCUT_URL)}" target="_blank" rel="noopener"><i data-lucide="plus"></i>Add Shortcut</a>`:`<p class="note" style="margin:6px 0 0">The shortcut is coming soon.</p>`}</li>
+  <li><span>In any app, tap <b>Share</b>, then <b>Remember That</b>. It goes straight to your Inbox.</span></li></ol>
+  <button class="link-btn oa-reset" id="oaReset">${codeArm?"Tap again to make a new code. The old one will stop working.":"Make a new code"}</button>`:`<p class="note" style="margin:0">Sign in first to get your save code.</p>`}</section>
+ <section class="oa"><h3><i data-lucide="laptop"></i>Mac</h3><ol class="oa-steps">
+  <li><span>Show your bookmarks bar. In Safari: View, then Show Favourites Bar. In Chrome: View, then Always Show Bookmarks Bar.</span></li>
+  <li><span>Drag this button onto the bar.</span><a class="btn oa-bm" id="oaBm" href="${bookmarklet()}" draggable="true"><svg class="bm-logo" width="18" height="18" viewBox="0 0 40 44" aria-hidden="true"><path d="M8 4h24v36l-12-8-12 8z" fill="currentColor"/></svg>Save to Remember That</a></li>
+  <li><span>On any web page, click it to save that page.</span></li></ol></section>`);
+ if(signed&&!myCode)loadCode(true).then(c=>{if(c&&document.querySelector("#sheet.on .oa"))otherAppsSheet()})}
+async function pullIncoming(){if(!user||!sb||incBusy)return;incBusy=true;try{
+  const {data,error}=await sb.from("incoming").delete().eq("user_id",user.id).select("id,url,note,created_at");
+  if(error||!data||!data.length)return;let n=0;
+  data.forEach(row=>{const id="q"+row.id;if(S.items.some(i=>i.id===id)||(S.gone||{})[id])return;const r=readLink(row.url)||{};const g=guess({title:"",notes:row.note||"",link:row.url});
+   S.items.unshift({id,title:r.title||g.title,cat:null,sub:"",notes:row.note||"",link:row.url,img:null,place:"",x:15+Math.random()*70,y:12+Math.random()*60,rating:0,coll:[],been:false,deleted:null,created:Date.parse(row.created_at)||Date.now(),f:{}});n++});
+  if(n){save();render();toast(`${n} link${n===1?"":"s"} from your iPhone added to Inbox`,true)}
+ }catch(e){}finally{incBusy=false}}
+document.addEventListener("click",e=>{if(e.target.closest("#oaBm")){e.preventDefault();toast("Drag this button to your bookmarks bar")}},true);
+function initQuick(){if(!sb)return;sb.auth.onAuthStateChange((ev,ses)=>{if(ses)setTimeout(pullIncoming,1200);else myCode=null});document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullIncoming()})}
 function openSharedLink(){let p;try{p=new URLSearchParams(location.search)}catch(e){return}const raw=p.get("save");if(raw===null)return;
  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
  const v=(raw||"").trim();const m=v.match(/https?:\/\/[^\s<>"]+/i);const link=m?m[0]:(/^www\.\S+$/i.test(v)?"https://"+v:"");const extra=(m?v.replace(m[0],""):(link?"":v)).trim();
  capture(link?"link":"note");draft.link=link;if(link){if(extra)draft.notes=extra.slice(0,500);applyLink(draft);draft.linkDone=link}else if(extra)draft.title=extra.slice(0,120);
  drawCapture();toast(link?"Link added. Pick a category, then save.":"Added. Pick a category, then save.")}
-idbOpen().then(idbAll).then(()=>{S.items.forEach(i=>{if(i.img==="idb")i.img=IMG.get(i.id)||null});resnap();render();initSync();openSharedLink()});
+idbOpen().then(idbAll).then(()=>{S.items.forEach(i=>{if(i.img==="idb")i.img=IMG.get(i.id)||null});resnap();render();initSync();initQuick();openSharedLink()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
