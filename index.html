@@ -1947,7 +1947,12 @@ let lt;
 document.addEventListener("input",e=>{if(e.target.id==="c-link"){clearTimeout(lt);lt=setTimeout(()=>{if(!draft)return;readDraft();if(!draft.link||draft.link===draft.linkDone)return;const n=applyLink(draft);draft.parsed=(draft.parsed||0)+n;drawCapture();const l=$("#c-link");if(l){l.focus();try{l.setSelectionRange(l.value.length,l.value.length)}catch(x){}}},700)}if(e.target.id==="c-place"&&draft){const a=ADDR.find(x=>x[0].toLowerCase()===e.target.value.trim().toLowerCase());if(a){draft.x=a[1];draft.y=a[2];movePin()}}if(e.target.id==="cmsg"&&e.target.closest(".hero-cap"))drawSug();if(e.target.id==="q"){q=e.target.value;runSearch()}});
 document.addEventListener("keydown",e=>{if(e.target.id==="homeSearch"&&e.key==="Enter"){q=e.target.value;go("search")}if(e.key==="Escape"){if(sv){sv=null;drawStory();render()}else closeSheet()}if(sv&&e.key==="ArrowRight")step(1);if(sv&&e.key==="ArrowLeft")step(-1)});
 $("#scrim").addEventListener("click",closeSheet);
-idbOpen().then(idbAll).then(()=>{S.items.forEach(i=>{if(i.img==="idb")i.img=IMG.get(i.id)||null});resnap();render();initSync()});
+function openSharedLink(){let p;try{p=new URLSearchParams(location.search)}catch(e){return}const raw=p.get("save");if(raw===null)return;
+ try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+ const v=(raw||"").trim();const m=v.match(/https?:\/\/[^\s<>"]+/i);const link=m?m[0]:(/^www\.\S+$/i.test(v)?"https://"+v:"");const extra=(m?v.replace(m[0],""):(link?"":v)).trim();
+ capture(link?"link":"note");draft.link=link;if(link){if(extra)draft.notes=extra.slice(0,500);applyLink(draft);draft.linkDone=link}else if(extra)draft.title=extra.slice(0,120);
+ drawCapture();toast(link?"Link added. Pick a category, then save.":"Added. Pick a category, then save.")}
+idbOpen().then(idbAll).then(()=>{S.items.forEach(i=>{if(i.img==="idb")i.img=IMG.get(i.id)||null});resnap();render();initSync();openSharedLink()});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
