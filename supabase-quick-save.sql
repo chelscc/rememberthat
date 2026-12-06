@@ -102,5 +102,5 @@ begin
 end;
 $$;
 
-revoke all on function public.reset_save_code() from public;
+revoke all on function public.reset_save_code() from public, anon;
 grant execute on function public.reset_save_code() to authenticated;
