@@ -202,6 +202,7 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .sg-sw:has(.sw-in:checked){background:var(--accent)}.sg-sw:has(.sw-in:checked) span{left:22px}
 .sg-sw:has(.sw-in:focus-visible){outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px}
 .sg-foot{margin:8px 14px 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.rs-more{display:block;margin:14px auto 0;color:var(--muted)!important;font-weight:600}.rs-warn{background:color-mix(in srgb,#b3261e 7%,var(--surface));border:1px solid color-mix(in srgb,#b3261e 30%,var(--line));border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14.5px;line-height:1.45}.rs-warn p{margin:0 0 8px}.rs-warn p:last-child{margin:0}
 .sg-danger-btn{background:#b3261e!important;color:#fff!important}
 @media(max-width:560px){.sg-row:has(.sg-seg){flex-wrap:wrap}.sg-row:has(.sg-seg) .sg-l{flex-basis:100%}}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
@@ -1659,8 +1660,17 @@ function backupFile(){const inc=$("#bkImg")&&$("#bkImg").checked;const txt=JSON.
  const url=URL.createObjectURL(new Blob([txt],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast("Backup downloaded ✓ Keep it in Files or iCloud Drive");return name}
 let pendingRestore=null;
 function readBackup(txt){let d;try{d=JSON.parse(txt)}catch(e){return null}const st=d&&d.state?d.state:(Array.isArray(d)?{...S,items:d}:null);if(!st||!Array.isArray(st.items))return null;return {st,at:d&&d.at}}
-function restoreSheet(b){pendingRestore=b.st;const when=b.at?new Date(b.at).toLocaleString("en-AU",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"an unknown date";
- openSheet(`<div class="sheet-h"><h2>Restore this backup?</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><p class="note" style="margin:0 0 14px">From ${esc(when)}, with ${b.st.items.filter(i=>!i.deleted).length} saves. Everything on this device will be replaced by the backup.</p><div class="sheet-foot"><button class="btn" data-close>Cancel</button><button class="btn sg-danger-btn" id="rsGo">Replace and restore</button></div>`)}
+function missingFrom(st){const have=new Set(S.items.map(i=>i.id)),gone=S.gone||{};return st.items.filter(i=>!have.has(i.id)&&!gone[i.id])}
+let pendingAt=null;
+function restoreSheet(b){pendingRestore=b.st;pendingAt=b.at;const when=b.at?new Date(b.at).toLocaleString("en-AU",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"}):"an unknown date";const miss=missingFrom(b.st).length;
+ openSheet(`<div class="sheet-h"><h2>Restore from backup</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><p class="note" style="margin:0 0 6px">Backup from ${esc(when)}, with ${b.st.items.filter(i=>!i.deleted).length} saves.</p><p style="margin:0 0 14px;font-size:15px">${miss?`<b>${miss} save${miss===1?"":"s"}</b> in this backup ${miss===1?"isn’t":"aren’t"} here. Restoring adds ${miss===1?"it":"them"}${user?" and syncs to your other devices":""}. Nothing you have now is changed or removed.`:"Everything in this backup is already here. Nothing to add."}</p><div class="sheet-foot"><button class="btn" data-close>${miss?"Cancel":"Close"}</button>${miss?`<button class="btn primary" id="rsAdd">Add ${miss} missing save${miss===1?"":"s"}</button>`:""}</div><button class="link-btn rs-more" id="rsFull">Replace everything instead…</button>`)}
+function replaceWarn(){const who=user?`every device signed in as ${esc(user.email||"you")}`:"this device";
+ openSheet(`<div class="sheet-h"><h2>Replace everything${user?" on all devices":""}?</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><div class="rs-warn" role="alert"><p><b>This affects ${who}.</b></p><p>Your saves will be changed to match the backup exactly. Anything saved or changed since the backup was made will be deleted${user?" everywhere, including the cloud":""}.</p><p>This can’t be undone. Download a backup first if you’re not sure.</p></div><div class="sheet-foot"><button class="btn" data-close>Cancel</button><button class="btn sg-danger-btn" id="rsGo">${user?"Replace on all devices":"Replace on this device"}</button></div>`)}
+function restoreAdd(st){const miss=missingFrom(st);S.items=S.items.concat(miss.map(i=>({...i})));
+ const sm=st;S.collections=union(S.collections,sm.collections);S.active=union(S.active,sm.active);
+ S.customCats=[...new Map([...(sm.customCats||[]),...(S.customCats||[])].map(c=>[c.id,c])).values()];(S.customCats||[]).forEach(c=>{if(!catById(c.id))CATS.push({...c,c0:c.c})});
+ const subs={...(sm.subs||{})};Object.entries(S.subs||{}).forEach(([k,v])=>subs[k]=union(subs[k],v));S.subs=subs;return miss.length}
+function restoreReplace(st){const keep=new Set(st.items.map(i=>i.id));const t=Date.now(),g={...(S.gone||{}),...(st.gone||{})};S.items.forEach(i=>{if(!keep.has(i.id))g[i.id]=t});st.items.forEach(i=>{delete g[i.id]});S={...st,gone:g,mu:t};S.items=S.items.map(i=>({...i,u:t}))}
 function sidebar(){const it=live(),inbox=it.filter(i=>!i.cat).length;const cur=v=>view===v?'aria-current="page"':"";
  const btn=(go,ic,label)=>`<button class="side-btn" data-go="${go}" ${cur(go)}><span class="ico"><i data-lucide="${ic}"></i></span>${label}</button>`;
  const shown=CATS.filter(c=>it.some(i=>i.cat===c.id)||(S.active||[]).includes(c.id)).sort((a,b)=>a.name.localeCompare(b.name));
@@ -1875,7 +1885,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
  if("bin" in ds)return binSheet();
  if(t.id==="dlBackup"){backupFile();return}
  if(t.id==="rsFile"){const f=$("#rsIn");if(f){f.value="";f.click()}return}
- if(t.id==="rsGo"){if(!pendingRestore)return;S=pendingRestore;pendingRestore=null;save();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}location.reload();return}
+ if(t.id==="rsAdd"){if(!pendingRestore)return;const n=restoreAdd(pendingRestore);pendingRestore=null;save();closeSheet();render();return toast(`Added ${n} save${n===1?"":"s"} from your backup ✓`,true)}
+ if(t.id==="rsFull"){return replaceWarn()}
+ if(t.id==="rsGo"){if(!pendingRestore)return;restoreReplace(pendingRestore);pendingRestore=null;writeLocal();resnap();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(user){push().then(()=>location.reload())}else location.reload();return}
  if(t.id==="addColl"){const v=$("#newColl").value.trim();if(v&&!S.collections.includes(v)){S.collections.push(v);save();render();toast("Collection added ✓")}return}
  if(t.id==="copyBackup"){const inc=$("#bkImg")&&$("#bkImg").checked;const txt=JSON.stringify({app:"remember-that",v:1,at:new Date().toISOString(),state:{...S,items:S.items.map(i=>inc?i:{...i,img:null})}});
   navigator.clipboard.writeText(txt).then(()=>toast("Backup copied ✓ Paste it into Notes to keep it safe")).catch(()=>{openSheet(`<div class="sheet-h"><h2>Your backup</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><p class="note" style="margin:0 0 8px">Copying was blocked here, so select all of this text and copy it yourself.</p><textarea class="in" id="bkOut" readonly style="min-height:200px;font-size:12px">${esc(txt)}</textarea>`);const o=$("#bkOut");if(o){o.focus();o.select()}});return}
