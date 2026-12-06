@@ -288,6 +288,7 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .has-cov b,.has-cov h1,.has-cov .cv-t,.has-cov small,.has-cov .bt-last,.has-cov .bt-n,.has-cov .cv-meta,.has-cov .crumbs,.has-cov .crumbs button{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 .has-cov .t-edit{color:rgba(255,255,255,.85)}
 .cov-menu{margin:0}
+.sort-del{flex:none;color:var(--muted)}.sort-del:hover{color:#b3261e;border-color:color-mix(in srgb,#b3261e 35%,var(--line))}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1651,7 +1652,7 @@ function drawSort(){const sd=sortDraft,i=S.items.find(x=>x.id===sd.id);openSheet
  <label class="f">Where does it go?</label><div class="chips" style="flex-wrap:wrap">${CATS.map(c=>`<button class="fchip" style="--c:${c.c}" data-scat="${c.id}" aria-pressed="${sd.cat===c.id}">${c.name}${c.id===sd.sug?" ✨":""}</button>`).join("")}</div><p class="note">✨ is the suggestion. Pick another if it's wrong.</p>
  ${sd.cat?subPills(sd.cat,sd.sub,"s-")+fieldsHTML(sd.cat,sd.f,"s-f-"):""}
  <label class="f" for="s-notes">Notes</label><textarea class="in" id="s-notes">${esc(sd.notes)}</textarea>
- <div class="save-row"><button class="btn" data-close>Later</button><button class="btn primary" id="sortGo"><i data-lucide="check"></i>Sort into ${esc(catById(sd.cat).name)}</button></div>`)}
+ <div class="save-row"><button class="icon-btn sort-del" id="sortDel" aria-label="Delete, moves it to the Bin" title="Delete (moves to Bin)"><i data-lucide="trash-2"></i></button><button class="btn" data-close>Later</button><button class="btn primary" id="sortGo"><i data-lucide="check"></i>Sort into ${esc(catById(sd.cat).name)}</button></div>`)}
 function openCard(v,cat){const isLink=/^(https?:\/\/|www\.)\S+$/i.test(v);capture(isLink?"link":"note");draft.cat=cat;if(isLink){draft.link=v.startsWith("http")?v:"https://"+v;draft.title="";draft.parsedL=applyLink(draft);if(!draft.title)draft.title=guess({title:"",notes:"",link:draft.link}).title}else draft.title=v;const pl=parseLine(v);Object.assign(draft.f,pl.f);if(pl.place){draft.place=pl.place;draft.locOn=true;draft.x=pl.x;draft.y=pl.y}draft.parsed=Object.keys(pl.f).length+(pl.place?1:0)+(draft.parsedL||0);draft.parsedL=0;const m=$("#cmsg");if(m)m.value="";hcCat=hcGuess=undefined;hcManual=false;sgAll=false;drawSug();drawCapture()}
 let hcCat,hcGuess,hcManual=false,sgAll=false,moreIdeas=false;
 const EXAMPLES=["that dumpling place","Mia’s serum tip","a recipe reel","Jess’s show pick","a gift for Mum","the green café"];
@@ -1986,6 +1987,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-fav],butto
   if(k==="link"){const l=$("#dPLink");if(l){l.hidden=false;const u=$("#dImgUrl");if(u){u.focus();if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(tx=>{tx=(tx||"").trim();if(/^https?:\/\//i.test(tx)&&!u.value)u.value=tx}).catch(()=>{})}}return}
   if(k==="remove"){setItemPhoto(id,null);return}}
  if(t.id==="dImgUrlGo"){const mm=$("#dPMenu"),id=mm&&mm.dataset.item,u=($("#dImgUrl").value||"").trim();if(!/^https?:\/\//i.test(u))return toast("Paste a link that starts with https://");t.disabled=true;copyCover(u.replace(/^http:/i,"https:")).then(d=>{t.disabled=false;if(d)setItemPhoto(id,d);else toast("That site blocks copying. Right-click the image, choose Copy Image, then use Paste photo.")});return}
+ if(t.id==="sortDel"){const i=sortDraft&&S.items.find(x=>x.id===sortDraft.id);if(!i)return;i.deleted=Date.now();save();closeSheet();render();return toast("Moved to Bin",false,()=>{i.deleted=null;save();render()})}
  if(t.id==="hcPlus"){const mm=$("#hcMenu");if(mm){const o=mm.hidden;mm.hidden=!o;t.setAttribute("aria-expanded",String(o));if(o){const f=mm.querySelector("button");if(f)f.focus()}}return}
  if(ds.hm){const mm=$("#hcMenu");if(mm)mm.hidden=true;const pb=$("#hcPlus");if(pb)pb.setAttribute("aria-expanded","false");const k=ds.hm;
   if(k==="upload"){const f=$("#hcFile");if(f){f.value="";f.click()}return}
