@@ -271,6 +271,18 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
  .hero-cap:has(#hcSug:not([hidden])) .hc-menu{top:58px;left:10px}
  #hcSug .hc-photo{display:none!important}
 }
+.cov-social{display:grid;place-items:center;background:linear-gradient(160deg,var(--surface-2),color-mix(in srgb,var(--accent) 10%,var(--surface-2)))}
+.cov-social .soc-badge{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--ink);box-shadow:0 2px 8px rgba(40,20,30,.06)}
+.cov-social .soc-badge svg{width:15px;height:15px;color:var(--muted)}
+.d-hero .cov-social{place-items:start center;padding-top:30px}
+.rc .cov-social .soc-badge{padding:5px 9px;font-size:11.5px}.rc .cov-social .soc-badge svg{width:13px;height:13px}
+.soc-wrap{position:relative;margin:14px 0 4px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.soc-embed{display:block;width:100%;max-width:540px;margin:0 auto;border:0;background:#fff}
+.soc-wrap .soc-late{display:none}.soc-wrap.failed .soc-embed{display:none}.soc-wrap.failed .soc-late{display:block}
+.soc-fallback{padding:16px;text-align:center;border:1px dashed var(--line);border-radius:14px;margin:14px 0 4px}.soc-wrap .soc-fallback{border:0;margin:0}
+.soc-fallback p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.soc-open{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--accent);text-decoration:none;min-height:36px}
+.soc-open svg{width:15px;height:15px}.soc-under{margin:2px 2px 6px}.soc-wrap.failed+.soc-under{display:none}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1240,6 +1252,14 @@ function greeting(){const n=new Date(),h=n.getHours(),wd=n.getDay();
   if(soon){const nm=soon[0].title.replace(/[’']s birthday$/i,"");return {t,p:P,b:1,l:soon[1]===0?`It’s ${nm}’s birthday today 🎂`:`${nm}’s birthday is ${soon[1]===1?"tomorrow":"in "+soon[1]+" days"} 🎂`}}
   return {t,p:P,l:""}}
 
+function socialOf(link){let u;try{u=new URL(link||"")}catch(e){return null}if(u.protocol!=="https:")return null;const h=u.hostname.replace(/^(www\.|m\.|web\.)/,"");
+ if(h==="instagram.com"){const m=u.pathname.match(/^\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);if(!m)return {kind:"ig",name:"Instagram",embed:null,link:u.href};const t=m[1]==="reels"?"reel":m[1];return {kind:"ig",name:"Instagram",embed:`https://www.instagram.com/${t}/${m[2]}/embed/captioned/`,link:u.href,h:720}}
+ if(h==="facebook.com"||h==="fb.watch"){const vid=/\/videos\/|\/watch|\/reel\/|fb\.watch/.test(u.href);return {kind:"fb",name:"Facebook",embed:`https://www.facebook.com/plugins/${vid?"video":"post"}.php?href=${encodeURIComponent(u.href)}&show_text=true&width=500`,link:u.href,h:vid?520:640}}
+ return null}
+function socialEmbed(i){const so=socialOf(i.link);if(!so)return "";const open=`<a class="soc-open" href="${esc(so.link)}" target="_blank" rel="noopener noreferrer"><i data-lucide="external-link"></i>Open in ${so.name}</a>`;
+ if(!so.embed||!navigator.onLine)return `<div class="soc-fallback"><p>${so.embed?"You're offline, so the post can't be shown here.":"This link can't be shown here."}</p>${open}</div>`;
+ return `<div class="soc-wrap" data-soc="${so.kind}"><iframe class="soc-embed" src="${esc(so.embed)}" title="${so.name} post" loading="lazy" style="height:${so.h}px" allow="encrypted-media; picture-in-picture; fullscreen; clipboard-write" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" onload="this.closest('.soc-wrap').classList.add('ok')"></iframe><div class="soc-fallback soc-late"><p>The post couldn’t load here. It may be private.</p>${open}</div></div>${open.replace('class="soc-open"','class="soc-open soc-under"')}`}
+function watchEmbeds(){const w=document.querySelector("#sheet .soc-wrap");if(!w)return;setTimeout(()=>{if(w.isConnected&&!w.classList.contains("ok"))w.classList.add("failed")},window.EMBED_TIMEOUT||10000)}
 function coverType(i){const cv=i.cover||{};if(cv.type&&cv.type!=="auto")return cv.type;if(i.place)return "map";if(i.cat&&catKey(i.cat)==="quotes")return "text";return "icon"}
 const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 function parseMD(t){t=(t||"").trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g,"$1").replace(/,/g," ");if(!t)return null;let d,m,y,x;
@@ -1264,6 +1284,7 @@ function niceDate(v){try{const d=new Date(v+"T00:00");return isNaN(d)?v:d.toLoca
 function itemDate(i){const f=i.f||{};const v=f.date||f.renew||f.bday;return v?niceDate(v):""}
 function cardLabels(i){const c=catOf(i),d=itemDate(i);return `<span class="lbls"><b class="lb-n">${esc(i.title)}</b>${d?`<span class="lb-d">${esc(d)}</span>`:""}<span class="lb-c" style="--c:${c.c}">${esc(c.name)}${i.sub?` › ${esc(i.sub.split(" › ").pop())}`:""}</span></span>`}
 function ph(i,h,plain){const c=catOf(i);if(!plain&&!i.img&&i.cat==="birthdays"&&i.f&&i.f.date&&h>=80)return `<div class="ph cov-text cov-bday" style="--c:${(i.cover&&i.cover.color)||c.c};height:${h}px"><span><small>${esc(niceDate(i.f.date))}</small>${esc(i.title)}</span></div>`;if(i.img&&i.img!=="cloud")return `<div class="ph" style="--c:${c.c};height:${h}px"><img src="${i.img}" alt=""></div>`;let t=coverType(i);const col=(i.cover&&i.cover.color)||c.c;
+ {const so=!i.img&&(!i.cover||!i.cover.type||i.cover.type==="auto")?socialOf(i.link):null;if(so)return `<div class="ph cov-social cov-${so.kind}" style="height:${h}px"><span class="soc-badge"><i data-lucide="${so.kind==="ig"?"camera":"thumbs-up"}"></i>${so.name}</span></div>`}
  if(t==="text"&&(h<80||plain))t="icon";if(t==="map"&&(!i.place||relBase!==null))t="icon";
  if(t==="text")return `<div class="ph cov-text" style="--c:${col};height:${h}px"><span>${esc(i.title)}</span></div>`;
  if(t==="map")return `<div class="ph cov-map" style="--c:${col};height:${h}px">${MAPSVG}<span class="pin" style="--c:${col};left:${i.x||50}%;top:${Math.max(32,i.y||45)}%"><i data-lucide="${c.icon}"></i></span></div>`;
@@ -1776,7 +1797,7 @@ function runSearch(){const words=q.toLowerCase().split(/\s+/).filter(Boolean);
 
 /* ---------- sheets ---------- */
 let sheetReturn=null;
-function openSheet(html){const sh=$("#sheet");if(!sh.classList.contains("on"))sheetReturn=document.activeElement;sh.innerHTML=`<div class="grab" aria-hidden="true"></div>`+html;sh.inert=false;sh.removeAttribute("aria-hidden");sh.classList.add("on");$("#scrim").classList.add("on");sh.scrollTop=0;icons();
+function openSheet(html){const sh=$("#sheet");if(!sh.classList.contains("on"))sheetReturn=document.activeElement;sh.innerHTML=`<div class="grab" aria-hidden="true"></div>`+html;sh.inert=false;sh.removeAttribute("aria-hidden");sh.classList.add("on");$("#scrim").classList.add("on");sh.scrollTop=0;icons();if(typeof watchEmbeds==="function")watchEmbeds();
  const h=sh.querySelector("h2");sh.setAttribute("aria-label",h?h.textContent.trim():"Details");document.querySelector(".app").inert=true;const tb=$("#tabbar");if(tb)tb.inert=true;
  setTimeout(()=>{if(!sh.contains(document.activeElement)){const f=sh.querySelector("input:not([type=hidden]):not([hidden]),textarea");if(f)f.focus({preventScroll:true});else{sh.tabIndex=-1;sh.focus({preventScroll:true})}}},60)}
 function closeSheet(){const sh=$("#sheet");const was=sh.classList.contains("on");sh.classList.remove("on");$("#scrim").classList.remove("on");sh.inert=true;sh.setAttribute("aria-hidden","true");document.querySelector(".app").inert=false;const tb=$("#tabbar");if(tb)tb.inert=false;
@@ -1844,6 +1865,7 @@ function detail(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=catO
  ${i.place?`<div class="kv"><i data-lucide="map-pin"></i>${esc(i.place)}</div>`:""}
  ${i.remind?`<div class="kv rem-kv"><i data-lucide="bell"></i>Reminder ${esc(fmtRem(i.remind))}<button class="link-btn" data-remind style="margin-left:auto">Change</button></div>`:(ed?"":`<button class="sg ghost" data-remind style="margin-top:10px"><i data-lucide="bell-plus"></i>Remind me</button>`)}
  ${ed?edit:view}
+ ${ed?"":socialEmbed(i)}
  <div id="dirBox" hidden><p class="note">Open in which app?</p><div class="dir"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${qp}">Google Maps</a><a class="btn" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${qp}">Apple Maps</a></div></div>
  <div class="sheet-foot">${ed?`<button class="btn primary" data-dedit><i data-lucide="check"></i>Done</button><button class="icon-btn d-del" id="delBtn" aria-label="Delete" title="Delete"><i data-lucide="trash-2"></i></button>`:`${i.link?`<a class="btn" href="${esc(i.link)}" target="_blank" rel="noopener"><i data-lucide="external-link"></i>Open</a>`:""}${i.place?`<button class="btn" id="dirBtn"><i data-lucide="navigation"></i>Directions</button>`:""}<button class="btn" id="shareBtn"><i data-lucide="share"></i>Share</button><button class="btn primary" data-dedit><i data-lucide="pencil"></i>Edit</button><button class="icon-btn d-del" id="delBtn" aria-label="Delete" title="Delete"><i data-lucide="trash-2"></i></button>`}</div>`);
  $("#sheet").dataset.item=id;
