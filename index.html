@@ -217,6 +217,9 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .hc-cats{display:flex;flex-wrap:wrap;gap:6px}
 .hero-cap:has(#hcSug:not([hidden])) .send{display:none}
 @media(min-width:900px){.hc-quick{width:auto;align-self:flex-start;padding:0 22px}.hc-choose{align-self:flex-start}}
+.d-hero{position:relative}
+.d-find{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#1e1a1c;font-weight:700;font-size:13px;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.d-find svg{width:15px;height:15px}.d-find:hover{background:#fff}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1769,7 +1772,7 @@ function detail(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=catO
  <label class="f" for="d-notes">Notes</label><textarea class="in" id="d-notes" data-notes="${i.id}">${esc(i.notes)}</textarea>
  <label class="f" for="d-cat">Category</label><select class="in" id="d-cat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
  <label class="f">Collections</label><div class="chips" style="flex-wrap:wrap">${S.collections.map(n=>`<button class="fchip" data-tc="${esc(n)}" aria-pressed="${i.coll.includes(n)}">${esc(n)}</button>`).join("")}</div>`;
- openSheet(`<div class="d-hero">${ph(i,i.img?220:132)}<button class="icon-btn d-x" data-close aria-label="Close"><i data-lucide="x"></i></button></div>
+ openSheet(`<div class="d-hero">${ph(i,i.img?220:132)}<button class="icon-btn d-x" data-close aria-label="Close"><i data-lucide="x"></i></button>${i.title?`<a class="d-find" id="dFind" href="https://www.google.com/search?tbm=isch&amp;q=${encodeURIComponent(i.title)}" target="_blank" rel="noopener noreferrer"><i data-lucide="search"></i>Find a photo</a>`:""}</div>
  <div class="d-crumb"><span class="chip-c" style="--c:${c.c}">${esc(c.name)}${i.sub?" › "+esc(i.sub):""}</span><span class="note" style="margin:0">Saved ${new Date(i.created).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"})}</span></div>
  <h2 class="d-title">${esc(i.title)}</h2>
  ${["birthdays","lifeadmin","subscriptions"].includes(i.cat)?"":rateHTML(i)}
@@ -1993,6 +1996,7 @@ async function pullIncoming(){if(!user||!sb||incBusy)return;incBusy=true;try{
   if(n){save();render();toast(`${n} link${n===1?"":"s"} from your iPhone added to Inbox`,true)}
  }catch(e){}finally{incBusy=false}}
 document.addEventListener("click",e=>{if(e.target.closest("#oaBm")){e.preventDefault();toast("Drag this button to your bookmarks bar")}},true);
+document.addEventListener("click",e=>{if(e.target.closest("#dFind"))setTimeout(()=>toast("Save a picture you like, then come back and tap Edit, then Upload image."),300)},true);
 function initQuick(){if(!sb)return;sb.auth.onAuthStateChange((ev,ses)=>{if(ses)setTimeout(pullIncoming,1200);else myCode=null});document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullIncoming()})}
 function openSharedLink(){let p;try{p=new URLSearchParams(location.search)}catch(e){return}const raw=p.get("save");if(raw===null)return;
  try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
