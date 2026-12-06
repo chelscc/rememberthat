@@ -207,7 +207,7 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .oa-steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.4}.oa-steps li>span{display:block}
 .oa-code{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.oa-code code{font:600 14px ui-monospace,Menlo,monospace;background:var(--surface-2);padding:9px 12px;border-radius:10px;letter-spacing:.02em}
 .oa-steps .btn{display:inline-flex;margin-top:8px;text-decoration:none}.oa-bm{border:1.5px dashed color-mix(in srgb,var(--accent) 45%,var(--line));cursor:grab}
-.oa-reset{margin:12px 0 0;color:var(--muted)!important;font-weight:600}
+.oa-after{margin:12px 0 0}.oa-reset{margin:10px 0 0;color:var(--muted)!important;font-weight:600}
 .sg-danger-btn{background:#b3261e!important;color:#fff!important}
 @media(max-width:560px){.sg-row:has(.sg-seg){flex-wrap:wrap}.sg-row:has(.sg-seg) .sg-l{flex-basis:100%}}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
@@ -1965,9 +1965,12 @@ function bookmarklet(){return `javascript:(()=>{window.open('${APP_URL}?save='+e
 function otherAppsSheet(){const signed=!!user;const masked=myCode?myCode.slice(0,6)+"••••••"+myCode.slice(-4):"";
  openSheet(`<div class="sheet-h"><h2>Save from other apps</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div>
  <section class="oa"><h3><i data-lucide="smartphone"></i>iPhone</h3>${signed?`<ol class="oa-steps">
-  <li><span>Copy your save code.</span><div class="oa-code"><code>${myCode?esc(masked):"Getting your code…"}</code><button class="btn" id="oaCopy"${myCode?"":" disabled"}><i data-lucide="copy"></i>Copy my code</button></div></li>
-  <li><span>Add the shortcut, and paste your code when it asks.</span>${SHORTCUT_URL?`<a class="btn primary" id="oaAdd" href="${esc(SHORTCUT_URL)}" target="_blank" rel="noopener"><i data-lucide="plus"></i>Add Shortcut</a>`:`<p class="note" style="margin:6px 0 0">The shortcut is coming soon.</p>`}</li>
-  <li><span>In any app, tap <b>Share</b>, then <b>Remember That</b>. It goes straight to your Inbox.</span></li></ol>
+  <li><span>Tap <b>Copy my code</b>.</span><div class="oa-code"><code>${myCode?esc(masked):"Getting your code…"}</code><button class="btn" id="oaCopy"${myCode?"":" disabled"}><i data-lucide="copy"></i>Copy my code</button></div></li>
+  <li><span>Tap <b>Add Shortcut</b>, then <b>Add Shortcut</b> again.</span>${SHORTCUT_URL?`<a class="btn primary" id="oaAdd" href="${esc(SHORTCUT_URL)}" target="_blank" rel="noopener"><i data-lucide="plus"></i>Add Shortcut</a>`:`<p class="note" style="margin:6px 0 0">The shortcut is coming soon.</p>`}</li>
+  <li><span>In Shortcuts, tap <b>•••</b> on <b>Remember That</b>.</span></li>
+  <li><span>Tap the <b>PASTE-YOUR-CODE</b> box, delete it, and paste your code.</span></li>
+  <li><span>Tap <b>Done</b>.</span></li></ol>
+  <p class="note oa-after">Now in any app, tap <b>Share</b>, then <b>Remember That</b>. It goes straight to your Inbox.</p>
   <button class="link-btn oa-reset" id="oaReset">${codeArm?"Tap again to make a new code. The old one will stop working.":"Make a new code"}</button>`:`<p class="note" style="margin:0">Sign in first to get your save code.</p>`}</section>
  <section class="oa"><h3><i data-lucide="laptop"></i>Mac</h3><ol class="oa-steps">
   <li><span>Show your bookmarks bar. In Safari: View, then Show Favourites Bar. In Chrome: View, then Always Show Bookmarks Bar.</span></li>
