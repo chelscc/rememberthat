@@ -177,6 +177,9 @@ body.on-cat .tab-plus{background:var(--surface);color:var(--accent);box-shadow:0
 :root .lbls .lb-c::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--c)}
 :root .rc .lbls{margin-top:6px}:root .rc .lbls .lb-n{font-size:12.5px;line-height:1.25}:root .rc .lbls .lb-d{font-size:11.5px}:root .rc .lbls .lb-c{font-size:11.5px}
 :root .cv-uniform .grid .card .body{position:static;background:none;color:inherit}
+.md-row{display:flex;gap:8px;align-items:center}.md-row .in{flex:1}
+.md-cal{position:relative;flex:none;cursor:pointer}.md-cal input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;pointer-events:none}
+.md-err{margin:4px 2px 0;font-size:12.5px;color:#b3261e;min-height:0}.md-err:empty{display:none}
 .cl-line{margin:4px 0 0;color:var(--muted);font-size:15px}
 .bm-logo{display:block}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);line-height:1.5}.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:2px}
@@ -1146,6 +1149,24 @@ function greeting(){const n=new Date(),h=n.getHours(),wd=n.getDay();
   return {t,p:P,l:""}}
 
 function coverType(i){const cv=i.cover||{};if(cv.type&&cv.type!=="auto")return cv.type;if(i.place)return "map";if(i.cat&&catKey(i.cat)==="quotes")return "text";return "icon"}
+const MON=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+function parseMD(t){t=(t||"").trim().toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g,"$1").replace(/,/g," ");if(!t)return null;let d,m,y,x;
+ if((x=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){y=+x[1];m=+x[2];d=+x[3]}
+ else if((x=t.match(/^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?$/))){d=+x[1];m=+x[2];y=x[3]?+x[3]:null}
+ else if((x=t.match(/^(\d{1,2})\s*([a-z]+)\.?(?:\s+(\d{4}))?$/))){d=+x[1];m=MON.indexOf(x[2].slice(0,3))+1;y=x[3]?+x[3]:null}
+ else if((x=t.match(/^([a-z]+)\.?\s*(\d{1,2})(?:\s+(\d{4}))?$/))){m=MON.indexOf(x[1].slice(0,3))+1;d=+x[2];y=x[3]?+x[3]:null}
+ else return null;
+ if(y&&y<100)y+=y>new Date().getFullYear()%100?1900:2000;
+ const dim=[31,29,31,30,31,30,31,31,30,31,30,31];if(!(m>=1&&m<=12&&d>=1&&d<=dim[m-1]))return null;if(y&&(y<1900||y>new Date().getFullYear()))y=null;
+ return {d,m,y}}
+const mdIso=o=>`2000-${String(o.m).padStart(2,"0")}-${String(o.d).padStart(2,"0")}`;
+function mdApply(id,o,fromText){const h=document.getElementById(id),t=document.getElementById(id+"-t"),e=document.getElementById(id+"-e");if(!h)return;
+ if(!o){h.value="";if(e)e.textContent=t&&t.value.trim()?"Try a day and month, like 18 Dec or 18/12":"";return}
+ h.value=mdIso(o);if(e)e.textContent="";if(t&&!fromText)t.value=niceDate(h.value);
+ if(o.y){const yid=id.replace(/date$/,"year"),yi=document.getElementById(yid);if(yi){yi.value=o.y;const w=document.getElementById("w-"+yid);if(w)w.hidden=false}}}
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset&&t.dataset.md){const o=parseMD(t.value);if(o)mdApply(t.dataset.md,o,true);else{const h=document.getElementById(t.dataset.md),er=document.getElementById(t.dataset.md+"-e");if(h)h.value="";if(er)er.textContent=""}}if(t.dataset&&t.dataset.mdpick&&t.value){const [yy,mm,dd]=t.value.split("-").map(Number);mdApply(t.dataset.mdpick,{d:dd,m:mm,y:null})}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.md){const o=parseMD(t.value);mdApply(t.dataset.md,o,false)}if(t.dataset&&t.dataset.mdpick&&t.value){const [yy,mm,dd]=t.value.split("-").map(Number);mdApply(t.dataset.mdpick,{d:dd,m:mm,y:null})}});
+document.addEventListener("click",e=>{const l=e.target.closest(".md-cal");if(!l)return;const i=l.querySelector("input[type=date]");if(i&&i.showPicker){e.preventDefault();try{i.showPicker()}catch(_){i.focus()}}});
 function niceDate(v){try{const d=new Date(v+"T00:00");return isNaN(d)?v:d.toLocaleDateString("en-AU",{day:"numeric",month:"long"})}catch(e){return v}}
 function itemDate(i){const f=i.f||{};const v=f.date||f.renew||f.bday;return v?niceDate(v):""}
 function cardLabels(i){const c=catOf(i),d=itemDate(i);return `<span class="lbls"><b class="lb-n">${esc(i.title)}</b>${d?`<span class="lb-d">${esc(d)}</span>`:""}<span class="lb-c" style="--c:${c.c}">${esc(c.name)}${i.sub?` › ${esc(i.sub.split(" › ").pop())}`:""}</span></span>`}
@@ -1268,7 +1289,7 @@ ideas:[S_("kind","Type","Business|Project|Creative|Life"),T_("next","Next step",
 home:[T_("room","Room","e.g. Hallway"),T_("spec","Size, colour or model","e.g. Warm white, low sheen"),T_("store","Where to buy",""),T_("price","Price","")],
 lifeadmin:[D_("date","Due or renewal date"),T_("who","Provider","e.g. AGL, NRMA, the dentist"),T_("amount","Amount","e.g. $120"),S_("often","How often","Once|Monthly|Quarterly|Yearly"),T_("ref","Account or reference number","Not passwords or card numbers"),T_("login","Login saved in","e.g. Apple Passwords"),S_("status","Status","To do|Done")],
 subscriptions:[D_("renew","Next renewal"),T_("price","Price","e.g. $16.99"),S_("often","Billed","Monthly|Yearly|Weekly"),S_("status","Status","Active|Free trial|Cancelled"),T_("paid","Paid with","e.g. Credit card, PayPal"),T_("login","Login saved in","e.g. Apple Passwords"),U_("cancel","Manage or cancel link","")],
-birthdays:[D_("date","Birthday"),T_("year","Year born","Optional, so you know how old they turn"),S_("rel","They are","Family|Friend|Work|Kids’ friend"),S_("remind","Remind me","On the day|1 day before|1 week before"),A_("gifts","Gift ideas","e.g. Loves candles, size M")],
+birthdays:[["date","Birthday","md","Type it, like 18 Dec"],T_("year","Year born (optional)","Only if you know it, e.g. 1985"),S_("rel","They are","Family|Friend|Work|Kids’ friend"),S_("remind","Remind me","On the day|1 day before|1 week before"),A_("gifts","Gift ideas","e.g. Loves candles, size M")],
 events:[D_("date","Date"),T_("time","Time","e.g. 5pm"),T_("where","Where","e.g. Parramatta Park"),T_("going","Who's going",""),U_("tickets","Tickets link","")]});
 const NAMEF={
 quotes:[T_("author","Who said it","e.g. Maya Angelou, Mum"),T_("source","Where it's from","e.g. a book, a podcast, a friend"),A_("why","Why it stuck with me","")],
@@ -1309,11 +1330,12 @@ function catKey(cat){const c=catById(cat);return c?c.name.toLowerCase():""}
 const GENERIC=[T_("price","Price",""),T_("where","Where",""),T_("who","Who recommended it",""),U_("link","Link","")];
 const KEYF={birthdays:["date"],events:["date"],quotes:["author"],lifeadmin:["date"],subscriptions:["renew","price"]};
 function fieldsFor(cat){return FIELDS[cat]||NAMEF[catKey(cat)]||GENERIC}
-function facts(i){if(!i.cat||!i.f)return "";const F=fieldsFor(i.cat)||[];const out=[];F.forEach(([k,l,ty])=>{const v=i.f[k];if(!v||ty==="area"||ty==="url")return;out.push(ty==="date"?niceDate(v):v)});Object.keys(i.f).filter(k=>k.startsWith("x:")).forEach(k=>{if(i.f[k])out.push(i.f[k])});return out.slice(0,3).join(" · ")}
+function facts(i){if(!i.cat||!i.f)return "";const F=fieldsFor(i.cat)||[];const out=[];F.forEach(([k,l,ty])=>{const v=i.f[k];if(!v||ty==="area"||ty==="url")return;out.push(ty==="date"||ty==="md"?niceDate(v):v)});Object.keys(i.f).filter(k=>k.startsWith("x:")).forEach(k=>{if(i.f[k])out.push(i.f[k])});return out.slice(0,3).join(" · ")}
 function titleFor(cat){return cat?(TITLES[cat]||TITLES[catKey(cat)]||["What is it?",""]):["What is it?","e.g. Thai place on King St"]}
 function fieldsHTML(cat,vals,pref,extra){const F=fieldsFor(cat)||[];vals=vals||{};const KEY=KEYF[cat]||KEYF[catKey(cat)]||[];const X=Object.keys(vals).filter(k=>k.startsWith("x:")&&vals[k]);
  const fld=([k,l,ty,ph])=>{const v=esc(vals[k]||""),id=pref+k,lab=`<label class="f" for="${id}">${l}</label>`;
   if(ty==="select")return lab+`<div class="optpills" id="${id}" data-fk="${k}" data-pref="${pref}">${ph.split("|").map(o=>`<button type="button" class="sg${vals[k]===o?" on":""}" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  if(ty==="md"){const mv=vals[k]||"";return `<label class="f" for="${id}-t">${l}</label><div class="md-row"><input class="in" id="${id}-t" data-md="${id}" type="text" inputmode="text" autocomplete="off" value="${esc(mv?niceDate(mv):"")}" placeholder="${esc(ph)}" aria-describedby="${id}-e"><input type="hidden" id="${id}" data-fkey="${k}" value="${esc(mv)}"><label class="icon-btn md-cal" aria-label="Pick from calendar" title="Pick from calendar"><i data-lucide="calendar"></i><input type="date" data-mdpick="${id}" tabindex="-1" aria-hidden="true"></label></div><p class="md-err" id="${id}-e" aria-live="polite"></p>`}
   if(ty==="area")return lab+`<textarea class="in" id="${id}" data-fkey="${k}" placeholder="${esc(ph)}">${v}</textarea>`;
   return lab+`<input class="in" id="${id}" data-fkey="${k}" type="${ty==="url"?"url":ty==="date"?"date":"text"}" value="${v}" placeholder="${esc(ph)}">`};
  const filled=F.filter(f=>vals[f[0]]||KEY.includes(f[0])),empty=F.filter(f=>!vals[f[0]]&&!KEY.includes(f[0]));
@@ -1684,7 +1706,7 @@ function saveDraft(){readDraft();const d=draft;
 
 function detail(id){const i=S.items.find(x=>x.id===id);if(!i)return;const c=catOf(i);const qp=encodeURIComponent(i.place||"");const ed=detailEdit;const F=fieldsFor(i.cat)||[],fv=i.f||{};
  const lab=(l)=>`<small>${esc(l)}</small>`;
- const chips=F.filter(f=>fv[f[0]]&&f[2]!=="area"&&f[2]!=="url").map(([k,l,ty])=>`<span class="fact">${lab(l)}${esc(ty==="date"?niceDate(fv[k]):fv[k])}</span>`).concat(Object.keys(fv).filter(k=>k.startsWith("x:")&&fv[k]).map(k=>`<span class="fact">${lab(k.slice(2))}${esc(fv[k])}</span>`)).join("");
+ const chips=F.filter(f=>fv[f[0]]&&f[2]!=="area"&&f[2]!=="url").map(([k,l,ty])=>`<span class="fact">${lab(l)}${esc(ty==="date"||ty==="md"?niceDate(fv[k]):fv[k])}</span>`).concat(Object.keys(fv).filter(k=>k.startsWith("x:")&&fv[k]).map(k=>`<span class="fact">${lab(k.slice(2))}${esc(fv[k])}</span>`)).join("");
  const links=F.filter(f=>fv[f[0]]&&f[2]==="url").map(([k,l])=>`<a class="fact" href="${esc(fv[k])}" target="_blank" rel="noopener">${lab(l)}${esc(host(fv[k]))}</a>`).join("");
  const longs=F.filter(f=>fv[f[0]]&&f[2]==="area").map(([k,l])=>`<div class="dlong">${lab(l)}<p>${esc(fv[k]).replace(/\n/g,"<br>")}</p></div>`).join("");
  const view=`${chips||links?`<div class="facts-row">${chips}${links}</div>`:""}${longs}${i.notes?`<div class="dlong">${lab("Notes")}<p>${esc(i.notes).replace(/\n/g,"<br>")}</p></div>`:""}${i.coll.length?`<div class="facts-row">${i.coll.map(n=>`<span class="fact coll"><i data-lucide="folder-heart"></i>${esc(n)}</span>`).join("")}</div>`:""}${!chips&&!links&&!longs&&!i.notes?`<button class="sg ghost" data-dedit style="margin-top:14px"><i data-lucide="plus"></i>Add details</button>`:""}`;
