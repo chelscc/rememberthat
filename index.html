@@ -315,6 +315,21 @@ button.sg-row:hover,label.sg-row:hover{background:var(--surface-2)}
 .tab[aria-current="page"]{color:var(--accent)}
 .tab-plus{justify-self:center;width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;margin-top:-26px;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent);border:4px solid var(--bg)}
 .tab-plus svg{width:26px;height:26px;stroke-width:2.6}
+/* Phone bottom bar: Search and Save side by side, both big enough for a thumb */
+.tabbar{grid-template-columns:1fr 1fr minmax(0,2.8fr) 1fr}
+.tab-duo{display:flex;gap:6px;margin-top:-22px;padding:0 2px;min-width:0}
+.tabbar .duo-btn{flex:1;min-width:0;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;padding:0;border:3px solid var(--bg);transition:transform .12s}
+.tabbar .duo-btn:active{transform:scale(.96)}
+.tabbar .duo-btn svg{width:22px;height:22px;stroke-width:2.4}
+.tabbar .duo-btn .ico{display:block;padding:0;background:none;line-height:0}
+.tabbar .duo-save{background:var(--accent);color:var(--on-accent);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 45%,transparent)}
+.tabbar .duo-save svg{stroke-width:2.8}
+.tabbar .duo-search{background:color-mix(in srgb,var(--accent) 15%,var(--surface));color:color-mix(in srgb,var(--accent) 70%,var(--ink));box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.tabbar .duo-search[aria-current="page"]{outline:2px solid var(--accent);outline-offset:-5px}
+body.on-cat .duo-save{background:var(--surface);color:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.08);outline:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line))}
+:root[data-style="google"] .tab-duo{margin-top:-10px}
+:root[data-style="google"] .tabbar .duo-btn{border:0}
+:root[data-style="google"] .tabbar .duo-search[aria-current="page"] .ico{background:none}
 
 /* sheets */
 .scrim{position:fixed;inset:0;background:rgba(30,10,20,.45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -1162,9 +1177,11 @@ textarea.in{min-height:72px;resize:vertical}
 
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button class="tab" data-go="home"><span class="ico"><i data-lucide="home"></i></span>Home</button>
-  <button class="tab" data-go="search"><span class="ico"><i data-lucide="search"></i></span>Search</button>
-  <button class="tab-plus" id="plusBtn" aria-label="Capture something"><i data-lucide="plus"></i></button>
   <button class="tab" data-cat="__inbox"><span class="ico"><i data-lucide="inbox"></i><em class="tab-badge" id="tabBadge" hidden></em></span>Inbox</button>
+  <div class="tab-duo">
+    <button class="tab duo-btn duo-search" data-go="search"><span class="ico"><i data-lucide="search"></i></span>Search</button>
+    <button class="duo-btn duo-save" id="plusBtn"><i data-lucide="plus"></i>Save</button>
+  </div>
   <button class="tab" data-go="map"><span class="ico"><i data-lucide="map"></i></span>Map</button>
 </nav>
 
@@ -1774,7 +1791,7 @@ function settingsView(){const bin=S.items.filter(i=>i.deleted).length,kb=Math.ro
   <label class="sg-row" for="bkImg"><span class="sg-l">Include photos in backup</span><span class="ap-sw sg-sw"><input type="checkbox" id="bkImg" class="sw-in"><span></span></span></label>
   <button class="sg-row" id="rsFile"><span class="sg-l">Restore from file</span>${CHEV}</button><input type="file" id="rsIn" accept=".json,application/json" hidden>
   <button class="sg-row" data-bin><span class="sg-l">Bin (${bin})</span>${CHEV}</button>
- </div><p class="sg-foot">Backups save everything on this device to a file. This device uses ${kb} KB.</p></section></div>`}
+ </div><p class="sg-foot">Backups save everything on this device to a file. This device uses ${kb} KB.</p></section><section class="stg"><h2 class="sg-h">Privacy</h2><p class="sg-foot">When you're signed in, your saves and photos are kept in Remember That's cloud database so they show up on all your devices. They're locked to your account, so other people using the app can't see them. When you're signed out, saves stay on this device only. Your saves are never sold or shared.</p></section></div>`}
 function binSheet(){const bin=S.items.filter(i=>i.deleted).sort((a,b)=>b.deleted-a.deleted);
  openSheet(`<div class="sheet-h"><h2>Bin</h2><button class="icon-btn" data-close aria-label="Close"><i data-lucide="x"></i></button></div><div class="bin-list">${bin.length?`<div class="sg-list">${bin.map(i=>`<div class="sg-row"><span class="sg-l">${esc(i.title)}<small class="sg-sub">${esc(catOf(i).name)}</small></span><button class="link-btn" data-restore="${i.id}">Restore</button></div>`).join("")}</div><p class="sg-foot">Items stay in the Bin until you restore them.</p>`:`<p class="note" style="margin:8px 0">The Bin is empty.</p>`}</div>`)}
 function backupFile(){const inc=$("#bkImg")&&$("#bkImg").checked;const txt=JSON.stringify({app:"remember-that",v:1,at:new Date().toISOString(),state:{...S,items:S.items.map(i=>inc?i:{...i,img:null})}});
