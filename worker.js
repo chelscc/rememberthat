@@ -77,7 +77,7 @@ async function readMeta(target) {
     })
     .on("img", {
       element(e) {
-        if (meta.imgs.length >= 12) return;
+        if (meta.imgs.length >= 30) return;
         const set = e.getAttribute("srcset") || e.getAttribute("data-srcset") || "";
         let src = e.getAttribute("data-src") || e.getAttribute("data-lazy-src") || e.getAttribute("src") || "";
         if (set) { const big = set.split(",").map(x => x.trim().split(/\s+/)).sort((a, b) => (parseInt(b[1]) || 0) - (parseInt(a[1]) || 0))[0]; if (big && big[0]) src = big[0]; }
@@ -98,9 +98,19 @@ async function readMeta(target) {
       if (o["@graph"]) find(o["@graph"]); };
     meta.ld.split(/<\/script>/i).forEach(chunk => { try { find(JSON.parse(chunk)); } catch (_) {} });
   } catch (_) {}
-  const photo = [meta.image, meta.alt, ldImg, ...meta.imgs].map(abs).find(Boolean) || "";
+  // Every usable photo on the page, best first, for the photo picker
+  const seen = new Set(), images = [];
+  for (const v of [meta.image, meta.alt, ldImg, ...meta.imgs].map(abs)) {
+    if (!v) continue;
+    const key = v.replace(/[?#].*$/, "").replace(/-\d{2,4}x\d{2,4}(?=\.\w+$)/, "");
+    const sized = /-\d{2,4}x\d{2,4}\.\w+$/.test(v.replace(/[?#].*$/, ""));
+    if (seen.has(key)) { const at = images.findIndex(x => x.k === key); if (at >= 0 && images[at].sized && !sized) images[at] = { k: key, v, sized }; continue; }
+    seen.add(key); images.push({ k: key, v, sized });
+    if (images.length >= 12) break;
+  }
+  const list = images.map(x => x.v), photo = list[0] || "";
   const site = decode(meta.site).replace(/\s+/g, " ").trim().slice(0, 60);
-  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: photo, icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
+  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: photo, images: list, icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
 }
 
 export default {

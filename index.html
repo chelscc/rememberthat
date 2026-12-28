@@ -1283,6 +1283,14 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 .ihead .cnt{margin-left:auto!important;order:2}
 .ihead .sp{display:none}
 .ihead .btn{order:3}
+
+/* website photo picker */
+.pfsub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.pfmsg{margin:10px 2px 4px;color:var(--muted);font-size:14.5px;line-height:1.5}
+.pfsk{background:var(--soft);animation:pfsk 1.2s ease-in-out infinite alternate}@keyframes pfsk{to{opacity:.45}}
+.pfpic.cur{outline:3px solid var(--accent);outline-offset:-3px}
+.pfpic img{width:100%;height:100%;object-fit:cover;display:block}
+.pfbtns{display:flex;gap:8px}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1557,7 +1565,7 @@ function vCap(){
  const used=CATS.filter(c=>live().some(i=>i.cat===c.id)).slice(0,8);
  return `<form class="cap2" id="capF" autocomplete="off">
   <div class="cr"><button type="button" class="cplus" data-act="plus" aria-label="Add a link, photo or place" aria-expanded="false">${ic("plus",18,2)}</button>
-   <div class="cmenu card" id="cmenu" role="menu"><button type="button" role="menuitem" data-act="captype">${ic("link",17)}Link</button><button type="button" role="menuitem" data-act="captype">${ic("upload",17)}Upload photo</button><button type="button" role="menuitem" data-act="captype">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="captype">${ic("search",17)}Find a photo</button><hr><button type="button" role="menuitem" data-act="captype">${ic("map-pin",17)}Place</button><button type="button" role="menuitem" data-act="captype">${ic("mic",17)}Voice note</button></div>
+   <div class="cmenu card" id="cmenu" role="menu"><button type="button" role="menuitem" data-act="captype">${ic("link",17)}Link</button><button type="button" role="menuitem" data-act="captype">${ic("upload",17)}Upload photo</button><button type="button" role="menuitem" data-act="captype">${ic("clipboard",17)}Paste photo</button><hr><button type="button" role="menuitem" data-act="captype">${ic("map-pin",17)}Place</button><button type="button" role="menuitem" data-act="captype">${ic("mic",17)}Voice note</button></div>
    <label class="sr" for="capT">What do you want to remember?</label><input id="capT" placeholder="Remember ${EXAMPLES[Math.floor(Date.now()/3500)%EXAMPLES.length]}…">
    <button type="button" class="send" data-act="quick" aria-label="Save to Inbox">${ic("arrowup",20,2.2)}</button></div>
   <div class="csug" id="capSug" aria-live="polite"></div>
@@ -1733,7 +1741,7 @@ function vItemA(i){
  const rate=!["birthdays","lifeadmin","subscriptions"].includes(i.cat)&&i.cat;
  const qp=encodeURIComponent(i.place||"");
  const hero=`<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,52,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
- <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="plink">${ic("link",17)}Paste image link</button><div class="plink" id="plink"><label class="sr" for="pUrl">Image link</label><input id="pUrl" type="url" inputmode="url" placeholder="https://…/photo.jpg"><button type="button" class="btn pri sm" data-act="plinkgo">Add</button></div><button type="button" role="menuitem" data-act="pfind">${ic("search",17)}Find a photo</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>`;
+ <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="plink">${ic("link",17)}Paste image link</button><div class="plink" id="plink"><label class="sr" for="pUrl">Image link</label><input id="pUrl" type="url" inputmode="url" placeholder="https://…/photo.jpg"><button type="button" class="btn pri sm" data-act="plinkgo">Add</button></div><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>`;
  const so=statOpts(i.cat),cur=curStat(i);
  const segH=so?`<div class="seg dseg ${so.length>1?"three":""}" role="group" aria-label="Status">${[...so,"None"].map(o=>`<button class="${cur===o?"on":""}" data-stat="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:"";
  const SFi=SF[i.cat]||[];
@@ -1823,7 +1831,7 @@ function vItemB(i){
  const primary=i.link?`<a class="btn pri" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}Open</a>`:i.place?`<button class="btn pri" data-act="dir">${ic("nav",17,2)}Directions</button>`:`<button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`;
  const editSec=(i.link||i.place)?`<button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button>`:"";
  return `<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
- <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("search",17)}Find a photo</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
+ <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
  <p class="bmeta" style="--c:${c.c}"><span class="bdot"></span>${esc(c.name)}${i.sub?" › "+esc(i.sub):""}<span aria-hidden="true">·</span>Saved ${saved}${socialOf(i)?` <span aria-hidden="true">·</span> From ${socialOf(i)}`:""}</p>
  <h2 class="btitle">${esc(i.title)}</h2>
  ${whenTxt?`<div class="bwhen ${nx.days<=7?"soon":""}">${ic("clock",17,2)}${whenTxt}</div>`:""}
@@ -2238,7 +2246,7 @@ function vItemN(i){
  shown.forEach(([k,v])=>rows.push(rowN(k,v)));
  const isVid=i.post&&i.post.kind==="video"&&i.img;
  return `<div class="dhero ${i.img?"img":""}${isVid?" vid":""}${isVid&&vPlay?" playing"+(vPause?" paused":""):""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button>${isVid?`<button type="button" class="vplay" data-act="vplay" aria-label="${vPlay?(vPause?"Play video":"Pause video"):"Play video"}">${vPlay&&!vPause?`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`}</button>${vPlay?`<div class="vbar"><i></i></div><span class="vnote">Preview: the real reel plays here</span>`:""}`:""}${i.post&&i.img?`<span class="hsrc">${ic("image",14,2)}${i.post.kind==="video"?"Still from the video":"Photo from the post"}</span>`:""}<button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
- <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("search",17)}Find a photo</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
+ <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
  <header class="nhead">
   <p class="neye" style="--c:${c.c}"><span class="bdot"></span>${esc(i.cat?c.name:"Inbox")}${i.sub?` <span aria-hidden="true">›</span> ${esc(i.sub)}`:""}</p>
   <h2 class="ntitle">${esc(i.title)}</h2>
@@ -2264,40 +2272,39 @@ function ibMake(id){const i=byId(id),n=$("ibNewIn"),name=(n?n.value:ibNewVal).tr
 document.addEventListener("input",e=>{if(e.target&&e.target.id==="ibNewIn")ibNewVal=e.target.value});
 document.addEventListener("keydown",e=>{if(!e.target||e.target.id!=="ibNewIn")return;if(e.key==="Enter"){e.preventDefault();ibMake(ibNew)}else if(e.key==="Escape"){e.preventDefault();e.stopPropagation();ibNew=null;ibNewVal="";render()}},true);
 render=(f=>function(){const a=document.activeElement&&document.activeElement.id==="ibNewIn";const out=f.apply(this,arguments);if(a){const n=$("ibNewIn");if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(_){}}}return out})(render);
-/* photo picker: tap a photo to make it the cover (sample photos in the preview) */
-const PFPAL=[["#f6c9a8","#b4466e"],["#ffe0b8","#d0743c"],["#d9e7d1","#3f7f5f"],["#f3d4e2","#6e4a8e"],["#cfe1f2","#3d5fa8"],["#fbe3c4","#8c5a3c"],["#e9d7f2","#a3507a"],["#ffd6cc","#c2577f"],["#dfeee8","#2f8f83"]];
-let pf=null;
-function pfArt(icon,k){const [a,b]=PFPAL[k%PFPAL.length],r=(n,m)=>((k*9301+n*49297)%233280)/233280*m;
- const dots=[0,1,2,3,4].map(n=>`<circle cx="${(30+r(n,340)).toFixed(0)}" cy="${(20+r(n+7,140)).toFixed(0)}" r="${(10+r(n+3,34)).toFixed(0)}" fill="#fff" opacity="${(.08+r(n+5,.18)).toFixed(2)}"/>`).join("");
- const sc=4.2+r(11,2.4),x=200-12*sc+(r(13,60)-30),y=170-12*sc+(r(17,30)-15);
- const sv=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="${(.3+r(19,.7)).toFixed(2)}" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><radialGradient id="l" cx="${(.2+r(23,.6)).toFixed(2)}" cy=".15" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="400" height="300" fill="url(#g)"/><rect width="400" height="300" fill="url(#l)"/>${dots}<rect y="${(205+r(29,30)).toFixed(0)}" width="400" height="120" fill="#000" opacity=".12"/><g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${sc.toFixed(2)})" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity=".95">${I[icon]||I.image||""}</g></svg>`;
- return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(sv)}
-function pfSrcs(i){const c=catOf(i),placey=!!i.place||["places","restaurants","cafes","events"].includes(c.id),out=[];
- if(i.link)out.push(["link","From the link"]);if(placey)out.push(["site","From their website"]);out.push(["free","Free photos"]);return out}
+/* photo picker: photos from the item's own website (free helper), plus Upload and Paste */
+let pf=null;const pfCache={};
+async function pfLoad(i){const cu=cleanUrl("https://"+i.link);if(pfCache[cu])return pfCache[cu];
+ if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return {pics:[],off:true};
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch("/api/meta?v=4&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return {pics:[],err:true};const m=await r.json();
+  const pics=[...new Set([...(m.images||[]),m.image].filter(u=>u&&/^https:\/\//.test(u)))];return pfCache[cu]={pics}}catch(_){return {pics:[],err:true}}}
 function pfRender(){const el=$("pfs");if(!el||!pf)return;const i=byId(pf.id);if(!i){pfClose();return}
- const c=catOf(i),srcs=pfSrcs(i),seed=[...(pf.q+pf.src)].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7);
- const pics=[0,1,2,3,4,5].map(n=>pfArt(c.icon,seed+n*3));
+ const dom=i.link?hostOf(i.link):"";let body;
+ if(!i.link)body=`<p class="pfmsg">Photos come from the item's website. This one doesn't have a link yet, so you can upload or paste your own.</p>`;
+ else if(pf.state==="load")body=`<div class="pfgrid">${[0,1,2,3].map(n=>`<span class="pfpic pfsk" style="--k:${n}"></span>`).join("")}</div><p class="pfmsg">Looking at ${esc(dom)}…</p>`;
+ else if(!pf.pics.length)body=`<p class="pfmsg">${pf.off?"Website photos work in the app on your preview link, not on this page.":pf.err?`I couldn't reach ${esc(dom)} just now. You can try again later, or upload or paste your own.`:`${esc(dom)} doesn't share any photos I can use. You can upload or paste your own.`}</p>`;
+ else body=`<div class="pfgrid">${pf.pics.map((u,n)=>`<button type="button" class="pfpic${i.img===u?" cur":""}" data-pfpick="${n}" style="--k:${n}" aria-label="Use photo ${n+1} as the cover"><img referrerpolicy="no-referrer" src="${esc(u)}" alt="" loading="lazy"><span class="pfok">${ic("check",16,2.6)}</span></button>`).join("")}</div>`;
  el.innerHTML=`<div class="pfcard" role="dialog" aria-modal="true" aria-labelledby="pfH">
- <div class="pfhd"><h2 id="pfH">Find a photo</h2><button class="ib" data-pfclose="1" aria-label="Close">${ic("x",18,2)}</button></div>
- <form class="pfq" data-pfform="1"><span class="pfqi">${ic("search",18,2)}</span><label class="sr" for="pfQ">Search photos</label><input id="pfQ" value="${esc(pf.q)}" autocomplete="off" enterkeyhint="search"></form>
- ${srcs.length>1?`<div class="pfsrc" role="group" aria-label="Where photos come from">${srcs.map(([k,l])=>`<button type="button" class="chip${pf.src===k?" on":""}" data-pfsrc="${k}" aria-pressed="${pf.src===k}">${l}</button>`).join("")}</div>`:""}
- <div class="pfgrid">${pics.map((u,n)=>`<button type="button" class="pfpic" data-pfpick="${n}" style="--k:${n}" aria-label="Use photo ${n+1} as the cover"><img referrerpolicy="no-referrer" src="${u}" alt=""><span class="pfok">${ic("check",16,2.6)}</span></button>`).join("")}</div>
- <div class="pfft"><p class="pfnote">${pf.src==="free"?"Free photos from Unsplash.":"Photos from the page itself."} Tap one to make it the cover. Sample photos in the preview.</p><button type="button" class="btn sec sm" data-pfup="1">${ic("upload",16,2)}Upload your own</button></div></div>`;
- pf.pics=pics}
+ <div class="pfhd"><div><h2 id="pfH">Photos from the website</h2>${dom?`<p class="pfsub">${esc(dom)}</p>`:""}</div><button class="ib" data-pfclose="1" aria-label="Close">${ic("x",18,2)}</button></div>
+ ${body}
+ <div class="pfft">${pf.pics&&pf.pics.length?`<p class="pfnote">Tap one to make it the cover.</p>`:`<span class="sp" style="flex:1"></span>`}<div class="pfbtns"><button type="button" class="btn sec sm" data-pfpaste="1">${ic("clipboard",16,2)}Paste</button><button type="button" class="btn sec sm" data-pfup="1">${ic("upload",16,2)}Upload</button></div></div></div>`;
+ el.querySelectorAll(".pfpic img").forEach(im=>im.addEventListener("error",()=>{const b=im.closest(".pfpic");if(b)b.remove();if(pf&&!el.querySelector(".pfpic:not(.pfsk)")){pf.pics=[];pfRender()}},{once:true}))}
 function pfOpen(){const i=byId(openId);if(!i)return;const m=$("pmenu");m&&m.classList.remove("on");
  let el=$("pfs");if(!el){el=document.createElement("div");el.id="pfs";el.className="pfs";document.body.appendChild(el)}
- const srcs=pfSrcs(i);pf={id:i.id,q:(()=>{const t=i.title||"",sb=(i.place||"").split(",").pop().trim();return sb&&!t.toLowerCase().includes(sb.toLowerCase())?t+" "+sb:t})(),src:srcs[0][0],back:document.activeElement};
- pfRender();void el.offsetWidth;el.classList.add("on");setTimeout(()=>{const b=el.querySelector(".pfpic");b&&b.focus()},60)}
+ pf={id:i.id,pics:[],state:i.link?"load":"done",back:document.activeElement};
+ pfRender();void el.offsetWidth;el.classList.add("on");
+ if(i.link)pfLoad(i).then(r=>{if(!pf||pf.id!==i.id)return;pf.pics=r.pics;pf.err=r.err;pf.off=r.off;pf.state="done";pfRender();const b=el.querySelector(".pfpic");b&&b.focus({preventScroll:true})});
+ setTimeout(()=>{const b=el.querySelector("[data-pfclose]");b&&!el.querySelector(".pfpic:not(.pfsk)")&&b.focus()},60)}
 function pfClose(){const el=$("pfs");if(el)el.classList.remove("on");const b=pf&&pf.back;pf=null;b&&b.focus&&b.focus()}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
  if(t.closest('[data-act="pfind"]')){e.preventDefault();e.stopPropagation();pfOpen();return}
  if(!pf||!t.closest("#pfs"))return;e.stopPropagation();
  if(t.id==="pfs"||t.closest("[data-pfclose]")){e.preventDefault();pfClose();return}
  if(t.closest("[data-pfup]")){e.preventDefault();pfClose();photoFor=null;$("pFile").click();return}
- const s=t.closest("[data-pfsrc]");if(s){pf.src=s.dataset.pfsrc;pfRender();return}
+ if(t.closest("[data-pfpaste]")){e.preventDefault();pfClose();photoFor=null;pastePhoto();return}
  const pk=t.closest("[data-pfpick]");if(pk){const i=byId(pf.id),u=pf.pics[+pk.dataset.pfpick];if(i&&u){pk.classList.add("picked");i.img=u;save();setTimeout(()=>{pfClose();refreshItem();render();toast("Cover photo added")},220)}return}
 },true);
-document.addEventListener("submit",e=>{if(e.target&&e.target.dataset&&e.target.dataset.pfform){e.preventDefault();e.stopPropagation();const q=$("pfQ");pf.q=q.value.trim()||pf.q;pfRender();const n=$("pfQ");n&&n.focus()}},true);
+document.addEventListener("submit",e=>{if(e.target&&e.target.dataset&&e.target.dataset.pfform){e.preventDefault();e.stopPropagation();}},true);
 document.addEventListener("keydown",e=>{if(pf&&e.key==="Escape"){e.preventDefault();e.stopPropagation();pfClose()}},true);
 /* pills: + Other lets you type your own */
 let optAdd=null;
