@@ -1226,6 +1226,21 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 
 /* Inbox count: a small circle right after the word (28 Dec) */
 .sb .nb .n.b{flex:0 0 auto!important;width:auto!important;max-width:none;min-width:20px;height:20px;padding:0 6px!important;margin-left:8px!important;margin-right:auto!important;border-radius:10px!important;display:inline-grid!important;place-items:center;font-size:11.5px;line-height:1;box-sizing:border-box}
+
+/* Inbox option A: top 3 picks, calm and flat */
+.ibr3{grid-template-columns:minmax(0,1fr) auto!important;padding:12px 10px!important}
+.ib3{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 0 0 56px}
+.ib3c{height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600;font-size:13.5px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s}
+.ib3c .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.ib3c:hover{background:var(--soft)}
+.ib3c.on{border-color:var(--accent);background:var(--tint);color:var(--accent-ink)}
+.ib3m{color:var(--muted)}.ib3m .i{transform:rotate(90deg);transition:transform .2s}.ibr3.op .ib3m .i{transform:rotate(-90deg)}
+.ib3go{margin-left:auto}
+.ib3list{padding:6px 0 4px 56px!important}
+.ib3list .chip{border:1px solid var(--line)!important;background:var(--surface)!important;border-radius:8px;font-weight:600}
+.ib3list .chip:hover{background:var(--soft)!important}
+.ibr3 .ibdel{opacity:.55}
+@media (max-width:560px){.ib3,.ib3list{padding-left:0!important}.ib3go{margin-left:0}}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1331,6 +1346,7 @@ const CATS=[
  {id:"home",name:"Home",icon:"sofa",c:"#4c9a5b"},
  {id:"events",name:"Events",icon:"calendar-heart",c:"#c2408f"},
  {id:"birthdays",name:"Birthdays",icon:"cake",c:"#ff7eb3"},
+ {id:"health",name:"Health",icon:"heart",c:"#1f8a7a"},
  {id:"lifeadmin",name:"Life admin",icon:"clipboard-list",c:"#6f95c9"},
  {id:"subscriptions",name:"Subscriptions",icon:"repeat",c:"#ef8a80"}];
 const INBOX={id:null,name:"Inbox",icon:"inbox",c:"#b98aa0"};
@@ -1407,20 +1423,21 @@ function vInboxB(){
  const allNote=ibAll?`<div class="ibdone card" role="status"><span class="ibok">${ic("check",16,2.6)}</span><span class="rt">Sorted ${ibAll.moved.length} ${ibAll.moved.length===1?"save":"saves"}</span><button class="ibun" data-ibundoall="1">Undo</button></div>`:"";
  return `<div class="rise ibx">
  <div class="ihead"><h1 class="ptitle" style="margin:0">Inbox</h1>${n?`<span class="cnt">${n}</span>`:""}<span class="sp" style="flex:1"></span>${n>1?`<button class="btn soft sm" data-ibsortall="1">${ic("check",16,2.4)}Sort all</button>`:""}</div>
- ${n?`<p class="psub">Tap the guess to sort it, or the arrow to pick another.</p>`:""}
+ ${n?`<p class="psub">Pick a folder, or tap More for the rest, then Sort it.</p>`:""}
  ${allNote}
  ${list.length?`<div class="ib1 card">${list.map(i=>{const so=socialOf(i),dn=ibDone[i.id];
   if(dn){const c=catById(i.cat),left=Math.max(0,dn.t+IBHOLD-now);return `<div class="ibr done" style="--c:${c.c};--out:${Math.max(0,left-380)}ms" role="status">
   <span class="ibt">${ibThumb(i,c,so)}<span class="rt"><b>${esc(i.title)}</b><small>Sorted into ${esc(c.name)}</small></span></span>
   <span class="ibok">${ic("check",16,2.6)}</span><button class="ibun" data-ibundo="${i.id}">Undo</button></div>`}
-  const g=catById(guess(i)),op=ibPick===i.id;return `<div class="ibr${op?" op":""}">
-  <button class="ibt" data-open="${i.id}">${ibThumb(i,g,so)}<span class="rt"><b>${esc(i.title)}</b><small>${so?`From ${so} · `:""}Saved ${ago(i.created).toLowerCase()}</small></span></button>
-  <div class="ibgo" style="--c:${g.c}"><button class="ibg" data-ibsort="${i.id}" data-to="${g.id}" aria-label="Sort into ${esc(g.name)}"><span class="dot"></span>${esc(g.name)}</button><button class="ibm" data-ibpick="${i.id}" aria-expanded="${op}" aria-label="Pick another category">${ic("right",15,2.4)}</button></div>
+  const top=guess3(i),sel=ibSel[i.id]&&CATS.some(c=>c.id===ibSel[i.id])?ibSel[i.id]:top[0],op=ibPick===i.id,dom=hostOf(i.link),shown=top.includes(sel)?top:[...top.slice(0,2),sel];return `<div class="ibr ibr3${op?" op":""}">
+  <button class="ibt" data-open="${i.id}">${ibThumb(i,catById(sel),so)}<span class="rt"><b>${esc(i.title)}</b><small>${so?`From ${so} · `:dom?`${esc(i.site||dom)} · `:""}Saved ${ago(i.created).toLowerCase()}</small></span></button>
   <button class="ib ibdel" data-bin="${i.id}" aria-label="Delete ${esc(i.title)}" title="Delete">${ic("trash",16,1.8)}</button>
-  ${op?`<div class="ibpicks" role="group" aria-label="Pick a category">${CATS.filter(c=>c.id!==g.id).map(c=>`<button class="chip" data-ibsort="${i.id}" data-to="${c.id}" style="--c:${c.c}">${esc(c.name)}</button>`).join("")}${ibNew===i.id?`<span class="ibnew"><input class="field" id="ibNewIn" placeholder="New category name" aria-label="New category name" maxlength="28" value="${esc(ibNewVal)}"><button class="btn pri sm" data-ibnewok="${i.id}">Add</button><button class="ib sm2" data-ibnewx="1" aria-label="Cancel">${ic("x",16,2)}</button></span>`:`<button class="chip ibplus" data-ibnew="${i.id}" aria-label="Add a new category">${ic("plus",15,2.4)}New</button>`}</div>`:""}
+  <div class="ib3" role="group" aria-label="Pick a category">${shown.map(id=>{const c=catById(id);return `<button class="ib3c${id===sel?" on":""}" data-ibsel="${i.id}" data-to="${id}" aria-pressed="${id===sel}" style="--c:${c.c}"><span class="dot"></span>${esc(c.name)}</button>`}).join("")}<button class="ib3c ib3m" data-ibpick="${i.id}" aria-expanded="${op}">More${ic("right",14,2.4)}</button><button class="btn pri sm ib3go" data-ibsort="${i.id}" data-to="${sel}">Sort it</button></div>
+  ${op?`<div class="ibpicks ib3list" role="group" aria-label="More categories">${CATS.filter(c=>!shown.includes(c.id)).map(c=>`<button class="chip" data-ibsel="${i.id}" data-to="${c.id}" style="--c:${c.c}"><span class="dot"></span>${esc(c.name)}</button>`).join("")}${ibNew===i.id?`<span class="ibnew"><input class="field" id="ibNewIn" placeholder="New category name" aria-label="New category name" maxlength="28" value="${esc(ibNewVal)}"><button class="btn pri sm" data-ibnewok="${i.id}">Add</button><button class="ib sm2" data-ibnewx="1" aria-label="Cancel">${ic("x",16,2)}</button></span>`:`<button class="chip ibplus" data-ibnew="${i.id}" aria-label="Add a new category">${ic("plus",15,2.4)}New</button>`}</div>`:""}
  </div>`}).join("")}</div>`:LB()?peakH():`<div class="empty"><b>Inbox zero!</b>Everything's sorted. Nice work.</div>`}
  </div>`}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest||!t.closest("#view .ibx"))return;
+ const sl=t.closest("[data-ibsel]");if(sl){e.preventDefault();e.stopPropagation();ibSel[sl.dataset.ibsel]=sl.dataset.to;ibPick=null;render();return}
  const nw=t.closest("[data-ibnew]");if(nw){e.preventDefault();e.stopPropagation();ibNew=nw.dataset.ibnew;ibNewVal="";render();const n=$("ibNewIn");n&&n.focus();return}
  if(t.closest("[data-ibnewx]")){e.preventDefault();e.stopPropagation();ibNew=null;ibNewVal="";render();return}
  const nk=t.closest("[data-ibnewok]");if(nk){e.preventDefault();e.stopPropagation();ibMake(nk.dataset.ibnewok);return}
@@ -1549,7 +1566,8 @@ function vSearch(){
  </div>${close.length?`<h2 class="nrh">Close matches</h2><div class="rows grid">${close.map(rowS).join("")}</div>`:""}`:!res.length?`<div class="empty"><b>Nothing saved yet</b>Save something and it shows up here.</div>`:""}
  </div>`;
 }
-const GUESS=[["restaurants",/dumpling|restaurant|ramen|pizza|thai|sushi|bistro|dinner|lunch|brunch|\bbar\b|rooftop/],["cafes",/caf[eé]|coffee|latte|bakery/],["recipes",/recipe|reel|cook|bake|dinner idea/],["shows",/show|series|netflix|movie|film|watch|episode/],["books",/\bbooks?\b|novel|\bread\b|memoir/],["gifts",/gift|present|for mum|for dad|birthday present/],["shopping",/serum|buy|shop|dress|shoes|skincare|sale|sunscreen|moisturiser/],["places",/beach|lookout|park|walk|hike|mountains|weekend in|trip/],["events",/market|festival|concert|gig|tickets/],["home",/paint|sofa|rug|lamp|kitchen|garden/]];
+const GUESS=[["health",/dentist|dental|doctor|\bgp\b|clinic|physio|chiro|pharmacy|chemist|medical|optomet|psycholog|osteo|podiat|radiolog|pathology|health/],["restaurants",/dumpling|restaurant|ramen|pizza|thai|sushi|bistro|dinner|lunch|brunch|\bbar\b|rooftop/],["cafes",/caf[eé]|coffee|latte|bakery/],["recipes",/recipe|reel|cook|bake|dinner idea/],["shows",/show|series|netflix|movie|film|watch|episode/],["books",/\bbooks?\b|novel|\bread\b|memoir/],["gifts",/gift|present|for mum|for dad|birthday present/],["shopping",/serum|buy|shop|dress|shoes|skincare|sale|sunscreen|moisturiser/],["places",/beach|lookout|park|walk|hike|mountains|weekend in|trip/],["events",/market|festival|concert|gig|tickets/],["home",/paint|sofa|rug|lamp|kitchen|garden/]];
+function guess3(i){const t=[i.title,i.notes,i.link,i.site].join(" ").toLowerCase();const out=[];GUESS.forEach(([id,re])=>{if(re.test(t)&&!out.includes(id))out.push(id)});["places","lifeadmin","ideas","shopping"].forEach(id=>{if(!out.includes(id))out.push(id)});return out.filter(id=>CATS.some(c=>c.id===id)).slice(0,3)}
 function guess(i){const t=[i.title,i.notes,i.link].join(" ").toLowerCase();const g=GUESS.find(([,re])=>re.test(t));return g?g[0]:"ideas"}
 function socialOf(i){const t=(i.link||i.title||"").toLowerCase();return /instagram\.com/.test(t)?"Instagram":/facebook\.com|fb\.watch/.test(t)?"Facebook":/facebook/.test(t)?"Facebook":null}
 function vInbox(){return IBV==="b"?vInboxB():vInboxA()}
@@ -1914,7 +1932,7 @@ function closeAll(){closeItem();closeSheet();$("scrim").classList.remove("on");r
 let tt=null;
 function toast(msg,undo){msg=String(msg).replace(/\s*✓$/,"");const nudge=/first|can't|isn't|No photo|Give |In the real app/.test(msg);const t=$("toast"),dur=undo?5000:nudge?3600:2600;t.classList.toggle("nudge",nudge);t.style.setProperty("--dur",dur+"ms");t.innerHTML=`<span class="tck">${nudge?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 7v6"/><path d="M12 17h.01"/></svg>`:`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`}</span><span>${esc(msg)}</span>${undo?`<button data-act="undo">Undo</button>`:""}<i class="tbar"></i>`;toast.undo=undo;t.classList.remove("on");void t.offsetWidth;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),dur)}
 
-function addItem(title,notes,cat){const it={id:"n"+Date.now().toString(36),title,notes:notes||"",cat:cat||null,sub:"",place:"",link:/^https?:\/\//i.test(title)?title.replace(/^https?:\/\//i,"").split("/")[0]:"",f:{},done:false,rating:0,deleted:null,created:Date.now()};S.items.unshift(it);save();return it}
+function addItem(title,notes,cat){const isU=/^https?:\/\/\S+$/i.test(title);const cu=isU?cleanUrl(title):"";const it={id:"n"+Date.now().toString(36),title:isU?niceTitle(cu):title,notes:notes||"",cat:cat||null,sub:"",place:"",link:isU?cu.replace(/^https?:\/\//i,""):"",f:{},done:false,rating:0,deleted:null,created:Date.now()};if(isU)it.autoT=1;S.items.unshift(it);save();if(isU)fetchMeta(it);return it}
 
 /* ---------- events ---------- */
 document.addEventListener("click",e=>{
@@ -2277,7 +2295,19 @@ const greetFn=g=>Array.isArray(g)?g[1]:g;
 function greetB(h){return greetFn(GREET_B[GREET_PICK])(h)}
 (()=>{try{const d=new Date().toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"});document.documentElement.style.setProperty("--today",JSON.stringify(d))}catch(e){}})();
 
-load();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
+/* Link saves: tidy the address, a readable name, then the page's own title from the free helper */
+const TRACK=/^(utm_|mc_|_hs|hsa_)|^(gclid|gbraid|wbraid|fbclid|msclkid|dclid|yclid|igsh|igshid|si|ref|ref_src|ref_url|srsltid|_ga|_gl|campaign|cmpid|mkt_tok)$/i;
+function cleanUrl(u){try{const x=new URL(u);[...x.searchParams.keys()].forEach(k=>{if(TRACK.test(k))x.searchParams.delete(k)});let h=x.toString();if(!x.search)h=h.replace(/\?$/,"");return h.replace(/\/(\?|#|$)/,"$1")}catch(_){return u}}
+const WORDS="dental dentist dentistry boutique clinic clinics medical medicine health care centre center family smile smiles eye eyes optical skin beauty hair salon spa nail nails studio physio vet vets pet pets kids baby cafe coffee kitchen house bar bistro grill pizza sushi thai noodle noodles bakery market markets gallery design art yoga fitness gym book books shop store home homes garden wine the and my your our co group city north south east west beach park hotel inn bay street lane hill harbour sydney melbourne brisbane perth adelaide news food recipe recipes travel plus life style living green blue red gold".split(" ");
+function segWord(w){const n=w.length,best=new Array(n+1).fill(null);best[0]=[];for(let i=1;i<=n;i++)for(let j=Math.max(0,i-12);j<i;j++){const piece=w.slice(j,i);if(best[j]&&WORDS.includes(piece)&&(!best[i]||best[j].length+1<best[i].length))best[i]=[...best[j],piece]}return best[n]&&best[n].length>1?best[n]:[w]}
+const cap=w=>w?w[0].toUpperCase()+w.slice(1):w;
+function niceTitle(u){try{const x=new URL(u);const host=x.hostname.replace(/^www\./,"");const lab=host.split(".")[0].toLowerCase();const name=(/-/.test(lab)?lab.split("-"):segWord(lab)).map(cap).join(" ");const seg=x.pathname.split("/").filter(p=>p&&p.length<40&&!/^\d+$/.test(p)&&!/\.(html?|php|aspx?)$/i.test(p)).slice(0,2).map(p=>decodeURIComponent(p).replace(/[-_+]+/g," ").replace(/\b\w/g,c=>c.toUpperCase()));const t=[name,...seg].join(" ").replace(/\s+/g," ").trim();return t.length>2?t:host}catch(_){return u}}
+const hostOf=l=>(l||"").replace(/^https?:\/\//i,"").split(/[\/?#]/)[0].replace(/^www\./,"");
+async function fetchMeta(it){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?url="+encodeURIComponent("https://"+it.link),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();const cur=S.items.find(x=>x.id===it.id);if(!cur)return;let ch=false;if(cur.autoT&&m.title){cur.title=m.title;ch=true}if(m.site&&!cur.site){cur.site=m.site;ch=true}if(m.image&&!cur.img&&/^https:\/\//.test(m.image)){cur.img=m.image;ch=true}if(ch){save();render()}}catch(_){}}
+function tidyOldLinks(){let ch=false;(S.items||[]).forEach(it=>{if(/^https?:\/\/\S+$/i.test(it.title||"")){const cu=cleanUrl(it.title);it.title=niceTitle(cu);it.link=cu.replace(/^https?:\/\//i,"");it.autoT=1;ch=true;fetchMeta(it)}});if(ch)save()}
+let ibSel={};
+
+load();tidyOldLinks();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
 </script>
 <script id="rt-share">
 /* ---------- Save from Instagram and Facebook (Share to Remember That) ----------
