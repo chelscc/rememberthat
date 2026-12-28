@@ -1,0 +1,36 @@
+# Checks the Sv2 preview's free link helper from the outside.
+# It asks the helper about one saved link and reports the name and photos it finds.
+# Runs when this file changes, or by hand from the Actions tab.
+name: Check link helper
+
+on:
+  push:
+    branches: [sv2]
+    paths: [".github/workflows/check-helper.yml"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      PREVIEW: https://sv2-rememberthat.chels-c.workers.dev
+      LINK: https://dentalboutique.com.au/chatswood/
+    steps:
+      - name: Ask the helper
+        run: |
+          code=$(curl -s -o meta.json -w "%{http_code}" --max-time 30 -G "$PREVIEW/api/meta" --data-urlencode "v=4" --data-urlencode "url=$LINK")
+          echo "Helper answered HTTP $code"; cat meta.json; echo
+          title=$(jq -r '.title // ""' meta.json); site=$(jq -r '.site // ""' meta.json); n=$(jq '.images | length' meta.json)
+          echo "::notice title=Helper::HTTP $code | title: $title | site: $site | photos: $n"
+          jq -r '.images[]? // empty' meta.json | head -6 | while read -r u; do
+            s=$(curl -s -o /dev/null -w "%{http_code} %{content_type}" --max-time 20 "$u")
+            echo "::notice title=Photo::$s $u"
+          done
+          echo "::notice title=Icon::$(jq -r '.icon // ""' meta.json)"
+          page=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$PREVIEW/")
+          echo "::notice title=App page::HTTP $page"
+          [ "$code" = "200" ]
