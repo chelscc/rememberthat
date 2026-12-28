@@ -9,9 +9,23 @@ const json = (obj, status = 200) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=86400" },
   });
 
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", hellip: "…", middot: "·", copy: "©", reg: "®", trade: "™" };
+function decode(t) {
+  // Some sites encode twice (&amp;amp;), so decode until nothing changes
+  for (let i = 0; i < 3; i++) {
+    const n = t.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, k) => {
+      if (k[0] === "#") { const c = k[1].toLowerCase() === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : m; }
+      return ENT[k.toLowerCase()] ?? m;
+    });
+    if (n === t) break;
+    t = n;
+  }
+  return t;
+}
+
 function tidyTitle(t, site) {
   if (!t) return "";
-  t = t.replace(/\s+/g, " ").trim();
+  t = decode(t).replace(/\s+/g, " ").trim();
   const parts = t.split(/\s+[|–—·•]\s+|\s+-\s+/);
   if (parts.length > 1 && parts[0].length >= 4) t = parts[0];
   if (site && t.toLowerCase() === site.toLowerCase() && parts[1]) t = parts.slice(0, 2).join(" ");
@@ -20,7 +34,7 @@ function tidyTitle(t, site) {
 }
 
 async function readMeta(target) {
-  const meta = { title: "", ogTitle: "", site: "", image: "" };
+  const meta = { title: "", ogTitle: "", site: "", image: "", type: "", icon: "", touch: "" };
   const res = await fetch(target, {
     redirect: "follow",
     headers: { "user-agent": "Mozilla/5.0 (compatible; RememberThatBot/1.0)", accept: "text/html" },
@@ -41,15 +55,23 @@ async function readMeta(target) {
         const v = e.getAttribute("content") || "";
         if (k === "og:title" && !meta.ogTitle) meta.ogTitle = v;
         else if (k === "og:site_name" && !meta.site) meta.site = v;
+        else if (k === "og:type" && !meta.type) meta.type = v;
         else if ((k === "og:image" || k === "og:image:secure_url" || k === "twitter:image") && !meta.image) meta.image = v;
+      },
+    })
+    .on("link", {
+      element(e) {
+        const rel = (e.getAttribute("rel") || "").toLowerCase(), href = e.getAttribute("href") || "";
+        if (!href) return;
+        if (rel.includes("apple-touch-icon") && !meta.touch) meta.touch = href;
+        else if (/(^|\s)icon(\s|$)/.test(rel) && !meta.icon) meta.icon = href;
       },
     })
     .transform(res)
     .text();
-  let image = "";
-  try { if (meta.image) { const u = new URL(meta.image, res.url); if (u.protocol === "https:") image = u.toString(); } } catch (_) {}
-  const site = meta.site.trim().slice(0, 60);
-  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image };
+  const abs = v => { try { if (!v) return ""; const u = new URL(decode(v), res.url); return u.protocol === "https:" ? u.toString() : ""; } catch (_) { return ""; } };
+  const site = decode(meta.site).replace(/\s+/g, " ").trim().slice(0, 60);
+  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: abs(meta.image), icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
 }
 
 export default {
