@@ -1,0 +1,9 @@
+.git
+.github
+.assetsignore
+.nojekyll
+wrangler.jsonc
+README.md
+mockups
+saves-share
+*.sql
