@@ -2259,16 +2259,15 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 /* B: a greeting that changes each time you open the app */
 const GREET_B=[
  h=>`${h<12?"Good morning":h<17?"Good afternoon":"Good evening"}, <em>Chels</em>`,
- h=>`${h<12?"Morning":h<17?"Afternoon":"Evening"}, <em>Chels</em>`,
- ()=>`Hey <em>Chels</em>, what’s worth remembering?`,
- ()=>`Welcome back, <em>Chels</em>`,
- ()=>`Ready when you are, <em>Chels</em>`,
- ()=>`What did you spot today, <em>Chels</em>?`,
- ()=>`Found something good, <em>Chels</em>?`,
- ()=>`Hello again, <em>Chels</em>`,
- ()=>`Your memory’s in good hands, <em>Chels</em>`,
- ()=>`Let’s not forget a thing, <em>Chels</em>`,
- ()=>`Saved anything good lately, <em>Chels</em>?`];
+ ()=>`What do you want to remember, <em>Chels</em>?`,
+ ()=>`Before you forget, <em>Chels</em>`,
+ ()=>`What caught your eye, <em>Chels</em>?`,
+ ()=>`Found something worth keeping, <em>Chels</em>?`,
+ ()=>`Save it before it slips away, <em>Chels</em>`,
+ ()=>`Looking for something, <em>Chels</em>?`,
+ ()=>`Pop it in here, <em>Chels</em>`,
+ ()=>`Don’t let this one get away, <em>Chels</em>`,
+ ()=>`Ready when you are, <em>Chels</em>`];
 const GREET_OK=(()=>{const n=new Date(),d=n.getDay(),h=n.getHours();return GREET_B.map((g,i)=>Array.isArray(g)?(g[0](d,h)?i:-1):i).filter(i=>i>=0)})();
 const GREET_PICK=(()=>{let last=-1;try{last=+localStorage.getItem("rt-greet-last")}catch(e){}const ok=GREET_OK.filter(i=>i!==last);const k=ok[Math.floor(Math.random()*ok.length)];try{localStorage.setItem("rt-greet-last",k)}catch(e){}return k})();
 const greetFn=g=>Array.isArray(g)?g[1]:g;
