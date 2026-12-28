@@ -25,7 +25,9 @@ jobs:
           code=$(curl -s -o meta.json -w "%{http_code}" --max-time 30 -G "$PREVIEW/api/meta" --data-urlencode "v=4" --data-urlencode "url=$LINK")
           echo "Helper answered HTTP $code"; cat meta.json; echo
           title=$(jq -r '.title // ""' meta.json); site=$(jq -r '.site // ""' meta.json); n=$(jq '.images | length' meta.json)
-          echo "::notice title=Helper::HTTP $code | title: $title | site: $site | photos: $n"
+          echo "::notice title=Helper::HTTP $code | title: $title | site: $site | photos: $n | body: $(head -c 300 meta.json | tr -d '\n')"
+          for v in "" "www."; do d=$(curl -s -o /dev/null -w "%{http_code} %{content_type} -> %{url_effective}" -L --max-time 20 -A "Mozilla/5.0 (compatible; RememberThatBot/1.0)" "https://${v}dentalboutique.com.au/chatswood/"); echo "::notice title=Site direct ${v}::$d"; done
+          d2=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 20 -G "$PREVIEW/api/meta" --data-urlencode "url=https://example.com/"); echo "::notice title=Helper on example.com::HTTP $d2"
           jq -r '.images[]? // empty' meta.json | head -6 | while read -r u; do
             s=$(curl -s -o /dev/null -w "%{http_code} %{content_type}" --max-time 20 "$u")
             echo "::notice title=Photo::$s $u"
