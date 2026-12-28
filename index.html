@@ -1241,6 +1241,15 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 .ib3list .chip:hover{background:var(--soft)!important}
 .ibr3 .ibdel{opacity:.55}
 @media (max-width:560px){.ib3,.ib3list{padding-left:0!important}.ib3go{margin-left:0}}
+
+/* Save bar option A */
+.csug{padding:6px 10px 12px!important;flex-direction:column;align-items:stretch!important;gap:10px!important}
+.capprev{display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;background:var(--soft)}
+.capprev .rt{min-width:0}.capprev b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.capprev small{display:block;color:var(--muted);font-size:12.5px}
+.cpth{width:44px;height:44px;flex:none;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-weight:800;color:#fff;background:var(--c,var(--accent))}.cpth img{width:100%;height:100%;object-fit:cover}
+.capk{padding:0!important}.capk2{padding:0!important}
+.capl{height:34px;padding:0 10px;border-radius:8px;color:var(--muted);font-weight:600;font-size:13.5px}.capl:hover{background:var(--soft);color:var(--ink)}
+@media (max-width:560px){.capk .sp{display:none}}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1518,8 +1527,7 @@ function vCap(){
    <div class="cmenu card" id="cmenu" role="menu"><button type="button" role="menuitem" data-act="captype">${ic("link",17)}Link</button><button type="button" role="menuitem" data-act="captype">${ic("upload",17)}Upload photo</button><button type="button" role="menuitem" data-act="captype">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="captype">${ic("search",17)}Find a photo</button><hr><button type="button" role="menuitem" data-act="captype">${ic("map-pin",17)}Place</button><button type="button" role="menuitem" data-act="captype">${ic("mic",17)}Voice note</button></div>
    <label class="sr" for="capT">What do you want to remember?</label><input id="capT" placeholder="Remember ${EXAMPLES[Math.floor(Date.now()/3500)%EXAMPLES.length]}…">
    <button type="button" class="send" data-act="quick" aria-label="Save to Inbox">${ic("arrowup",20,2.2)}</button></div>
-  <div class="csug">${LB()?`<button type="button" class="chip guessc" id="capGuess" data-capcat="ideas" hidden><span class="dot"></span><span id="capGuessT">Save</span></button>${pin(2)}`:""}<button type="button" class="btn pri sm" data-act="quick">${ic("inbox",16,2)}Quick save to Inbox</button><button type="button" class="choose" data-act="choose">Choose category</button>
-   <div class="ccats">${used.map(c=>`<button type="button" class="chip" data-capcat="${c.id}" style="--c:${c.c}"><span class="dot"></span>${esc(c.name)}</button>`).join("")}<button type="button" class="chip" data-act="choose">All categories…</button></div></div>
+  <div class="csug" id="capSug" aria-live="polite"></div>
  </form>`;
 }
 const card=i=>{const c=catOf(i),nx=nextOf(i);const sub=[i.sub,i.place,nx?nice(nx.d):"",i.f&&i.f.price].filter(Boolean).join(" · ")||c.name;
@@ -1952,7 +1960,7 @@ document.addEventListener("click",e=>{
  else if(d.rate!==undefined){const i=byId(openId);const was=i.rating||0;i.rating=(i.rating||0)===+d.rate?0:+d.rate;if(i.rating>was){JR=true;burst(8,["#E0A100","#F2C94C","#FFD66B"],34)}save();refreshItem();render()}
  else if(d.tidy!==undefined){const moved=inbox().filter(i=>guess(i)===d.tidy);moved.forEach(i=>i.cat=d.tidy);save();render();toast(`Moved ${moved.length} to ${catById(d.tidy).name}`,()=>{moved.forEach(i=>i.cat=null);save();render()})}
  else if(d.bin!==undefined){const i=byId(d.bin);i.deleted=Date.now();save();render();toast("Moved to the Bin",()=>{i.deleted=null;save();render()})}
- else if(d.capcat!==undefined){const t=$("capT"),v=t.value.trim();if(!v){t.focus();return}addItem(v,"",d.capcat);render();toast(`Saved to ${catById(d.capcat).name} ✓`)}
+ else if(d.capcat!==undefined){const t=$("capT"),v=t.value.trim();if(!v){t.focus();return}capApply(addItem(v,"",d.capcat||null),v);t.value="";const cf=$("capF");cf&&cf.classList.remove("typing");capReset();render();toast(`Saved to ${catById(d.capcat).name} ✓`)}
  else if(d.scroll!==undefined){const r=$("row-"+d.scroll);r&&r.scrollBy({left:(+d.dir)*Math.max(240,r.clientWidth*.8),behavior:"smooth"})}
  else if(d.filter!==undefined){route.cat=d.filter||null;render()}
  else if(d.sub!==undefined){route.sub=d.sub||null;fNew=false;fRen=false;render();scrollTop()}
@@ -1975,7 +1983,7 @@ document.addEventListener("click",e=>{
  else if(d.act){act(d.act,el)}
 });
 function act(a,el){
- if(a==="quick"){const t=$("capT"),v=t.value.trim();if(!v){shake(t.closest(".cr")||t);toast("Type or paste something first");t.focus();return}dissolve(t,v);addItem(v,"",null);t.value="";render();toast("Saved to Inbox ✓")}
+ if(a==="quick"){const t=$("capT"),v=t.value.trim();if(!v){shake(t.closest(".cr")||t);toast("Type or paste something first");t.focus();return}dissolve(t,v);capApply(addItem(v,"",null),v);t.value="";capReset();render();toast("Saved to Inbox ✓")}
  else if(a==="choose"){const t=$("capT");openSheet(t?t.value.trim():"")}
  else if(a==="add")openSheet("")
  else if(a==="ask")openAsk()
@@ -2030,7 +2038,7 @@ function act(a,el){
 document.addEventListener("input",e=>{
  const t=e.target;
  if(t.id==="dq"||t.id==="mq"){q=t.value;if(route.v!=="search"){hist.push(route);route={v:"search"}}render(true)}
- else if(t.id==="capT"){const f=$("capF");f&&f.classList.toggle("typing",!!t.value.trim());const g=$("capGuess");if(g){const v=t.value.trim(),cid=guess({title:v,notes:"",link:""}),c=catById(cid);g.hidden=!v;g.dataset.capcat=cid;g.style.setProperty("--c",c.c);$("capGuessT").textContent="Save to "+c.name}}
+ else if(t.id==="capT"){const f=$("capF");f&&f.classList.toggle("typing",!!t.value.trim());capInput(t.value)}
  else if(t.id&&t.id.startsWith("df-")&&openId){const i=byId(openId);i.f=i.f||{};i.f[t.dataset.fk]=t.dataset.amt?money(t.value):t.value;save()}
  else if(t.id==="ttl"&&openId){const i=byId(openId);i.title=t.value;save()}
  else if(t.id==="nts"&&openId){const i=byId(openId);i.notes=t.value;save()}
@@ -2306,6 +2314,25 @@ const hostOf=l=>(l||"").replace(/^https?:\/\//i,"").split(/[\/?#]/)[0].replace(/
 async function fetchMeta(it){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?url="+encodeURIComponent("https://"+it.link),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();const cur=S.items.find(x=>x.id===it.id);if(!cur)return;let ch=false;if(cur.autoT&&m.title){cur.title=m.title;ch=true}if(m.site&&!cur.site){cur.site=m.site;ch=true}if(m.image&&!cur.img&&/^https:\/\//.test(m.image)){cur.img=m.image;ch=true}if(ch){save();render()}}catch(_){}}
 function tidyOldLinks(){let ch=false;(S.items||[]).forEach(it=>{if(/^https?:\/\/\S+$/i.test(it.title||"")){const cu=cleanUrl(it.title);it.title=niceTitle(cu);it.link=cu.replace(/^https?:\/\//i,"");it.autoT=1;ch=true;fetchMeta(it)}});if(ch)save()}
 let ibSel={};
+
+/* Save bar, option A: a link shows its real name, then 3 likely folders, More, and one Save */
+let capS={v:"",sel:null,more:false,meta:null,mfor:"",tm:null};
+const isLink=v=>/^https?:\/\/\S+$/i.test((v||"").trim());
+function capReset(){capS={v:"",sel:null,more:false,meta:null,mfor:"",tm:null};const b=$("capSug");if(b)b.innerHTML=""}
+function capApply(it,v){if(!it||!capS.meta||capS.mfor!==cleanUrl(v.trim()))return;const m=capS.meta;if(m.title){it.title=m.title}if(m.site)it.site=m.site;if(m.image&&!it.img&&/^https:\/\//.test(m.image))it.img=m.image;save()}
+function capInput(v){v=(v||"").trim();if(v!==capS.v){capS.v=v;capS.sel=null;capS.more=false}
+ if(isLink(v)){const cu=cleanUrl(v);if(capS.mfor!==cu){capS.meta=null;capS.mfor=cu;clearTimeout(capS.tm);capS.tm=setTimeout(()=>capFetch(cu),350)}}
+ capDraw()}
+async function capFetch(cu){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();if(capS.mfor===cu){capS.meta=m;capS.v&&capS.v!==""&&capDraw()}}catch(_){}}
+function capDraw(){const b=$("capSug");if(!b)return;const v=capS.v;if(!v){b.innerHTML="";return}
+ const link=isLink(v),cu=link?cleanUrl(v):"",m=capS.meta&&capS.mfor===cu?capS.meta:null;
+ const title=link?(m&&m.title)||niceTitle(cu):v,dom=link?hostOf(cu):"";
+ const top=guess3({title,notes:"",link:cu,site:m&&m.site||""});const sel=capS.sel&&CATS.some(c=>c.id===capS.sel)?capS.sel:top[0];const shown=top.includes(sel)?top:[...top.slice(0,2),sel];const sc=catById(sel);
+ const prev=link?`<div class="capprev">${m&&m.image?`<span class="cpth"><img src="${esc(m.image)}" alt=""></span>`:`<span class="cpth" style="--c:${sc.c}">${esc((dom[0]||"").toUpperCase())}</span>`}<span class="rt"><b>${esc(title)}</b><small>${esc((m&&m.site)||dom)}${m?"":" · getting the name…"}</small></span></div>`:"";
+ b.innerHTML=prev+`<div class="ib3 capk">${shown.map(id=>{const c=catById(id);return `<button type="button" class="ib3c${id===sel?" on":""}" data-capsel="${id}" aria-pressed="${id===sel}" style="--c:${c.c}"><span class="dot"></span>${esc(c.name)}</button>`}).join("")}<button type="button" class="ib3c ib3m" data-capmore="1" aria-expanded="${capS.more}">More${ic("right",14,2.4)}</button><span class="sp" style="flex:1"></span><button type="button" class="capl" data-act="quick">Sort later</button><button type="button" class="btn pri sm" data-capcat="${sel}">Save to ${esc(sc.name)}</button></div>`+
+ (capS.more?`<div class="ib3list capk2">${CATS.filter(c=>!shown.includes(c.id)).map(c=>`<button type="button" class="chip" data-capsel="${c.id}" style="--c:${c.c}"><span class="dot"></span>${esc(c.name)}</button>`).join("")}<button type="button" class="chip" data-act="choose">Add details…</button></div>`:"");
+ if(m)b.querySelector(".capprev small").textContent=(m.site||dom)}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;const s=t.closest("[data-capsel]"),mo=t.closest("[data-capmore]");if(!s&&!mo)return;e.preventDefault();e.stopPropagation();if(s){capS.sel=s.dataset.capsel;capS.more=false}else capS.more=!capS.more;capDraw();const i=$("capT");i&&i.focus({preventScroll:true})},true);
 
 load();tidyOldLinks();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
 </script>
