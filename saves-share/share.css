@@ -1,0 +1,13 @@
+/* Save from Instagram and Facebook: uses the app's own tokens, flat style */
+.rts .lab{display:flex;align-items:center;gap:6px}
+.rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
+.rts-steps{margin:0 0 12px;padding-left:22px;display:grid;gap:8px;line-height:1.45}
+.rts-steps li::marker{color:var(--accent);font-weight:800}
+.rts-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rts-code code{flex:1;min-width:160px;padding:10px 12px;border-radius:10px;background:var(--soft2);font:600 14px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.rts-bm{display:inline-flex;align-items:center;gap:8px;cursor:grab}
+.rts-pick{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.rts-small{font-size:13px;margin:10px 0 0}
+.rts-warn{display:flex;gap:8px;align-items:flex-start;margin:0}
+.rts-status{display:none;margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft2);color:var(--ink)}
+.rts-status.on{display:block}
