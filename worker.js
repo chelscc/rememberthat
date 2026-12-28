@@ -34,7 +34,7 @@ function tidyTitle(t, site) {
 }
 
 async function readMeta(target) {
-  const meta = { title: "", ogTitle: "", site: "", image: "", type: "", icon: "", touch: "", alt: "", imgs: [], ld: "" };
+  const meta = { title: "", ogTitle: "", site: "", image: "", type: "", icon: "", touch: "", alt: "", imgs: [], ld: "", bm: {} };
   let inLd = false;
   const res = await fetch(target, {
     redirect: "follow",
@@ -57,6 +57,7 @@ async function readMeta(target) {
         if (k === "og:title" && !meta.ogTitle) meta.ogTitle = v;
         else if (k === "og:site_name" && !meta.site) meta.site = v;
         else if (k === "og:type" && !meta.type) meta.type = v;
+        else if (/^(business:contact_data|place:location|og):(street_address|locality|region|postal_code|phone_number|latitude|longitude)$/.test(k)) meta.bm[k.split(":").pop()] = v;
         else if (["og:image", "og:image:url", "og:image:secure_url"].includes(k) && !meta.image) meta.image = v;
         else if (["twitter:image", "twitter:image:src"].includes(k) && !meta.alt) meta.alt = v;
         else if ((e.getAttribute("itemprop") || "").toLowerCase() === "image" && !meta.alt) meta.alt = v;
@@ -91,7 +92,13 @@ async function readMeta(target) {
     .transform(res)
     .text();
   const abs = v => { try { if (!v) return ""; const u = new URL(decode(v), res.url); return u.protocol === "https:" ? u.toString() : ""; } catch (_) { return ""; } };
-  let ldImg = "";
+  let ldImg = "", ldPlace = null;
+  const isPlace = o => { const t = [].concat(o["@type"] || []).join(" "); return /LocalBusiness|Organization|Place|Restaurant|Store|Dentist|Physician|Medical|Clinic|Cafe|Bar|Hotel|Gym|Salon|Spa|Shop|Bakery|Food|Health|Beauty|Lodging|Attraction|Venue|Park|Museum/i.test(t); };
+  try {
+    const findPlace = o => { if (!o || ldPlace) return; if (Array.isArray(o)) return o.forEach(findPlace); if (typeof o !== "object") return;
+      if (isPlace(o) && o.address) { ldPlace = o; return; } if (o["@graph"]) findPlace(o["@graph"]); };
+    meta.ld.split(/<\/script>/i).forEach(chunk => { try { findPlace(JSON.parse(chunk)); } catch (_) {} });
+  } catch (_) {}
   try {
     const find = o => { if (!o || ldImg) return; if (Array.isArray(o)) return o.forEach(find); if (typeof o !== "object") return;
       const im = o.image || o.photo || o.primaryImageOfPage; if (im) { const v = typeof im === "string" ? im : Array.isArray(im) ? (typeof im[0] === "string" ? im[0] : im[0] && (im[0].url || im[0].contentUrl)) : (im.url || im.contentUrl); if (v) { ldImg = v; return; } }
@@ -109,8 +116,21 @@ async function readMeta(target) {
     if (images.length >= 12) break;
   }
   const list = images.map(x => x.v), photo = list[0] || "";
+  // Where it is: schema.org address first, then business meta tags
+  const clean = v => decode(String(v || "")).replace(/\s+/g, " ").trim();
+  let place = "", phone = "", hours = "";
+  if (ldPlace) {
+    const a = [].concat(ldPlace.address)[0] || {};
+    place = typeof a === "string" ? clean(a) : [a.streetAddress, [a.addressLocality, a.addressRegion, a.postalCode].map(clean).filter(Boolean).join(" ")].map(clean).filter(Boolean).join(", ");
+    phone = clean([].concat(ldPlace.telephone || [])[0]);
+    const oh = ldPlace.openingHours || ldPlace.openingHoursSpecification;
+    if (typeof oh === "string") hours = clean(oh);
+    else if (Array.isArray(oh) && typeof oh[0] === "string") hours = clean(oh.join(", "));
+  }
+  if (!place && meta.bm.street_address) place = [meta.bm.street_address, [meta.bm.locality, meta.bm.region, meta.bm.postal_code].map(clean).filter(Boolean).join(" ")].map(clean).filter(Boolean).join(", ");
+  if (!phone && meta.bm.phone_number) phone = clean(meta.bm.phone_number);
   const site = decode(meta.site).replace(/\s+/g, " ").trim().slice(0, 60);
-  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: photo, images: list, icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
+  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: photo, images: list, place: place.slice(0, 140), phone: phone.slice(0, 40), hours: hours.slice(0, 200), icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
 }
 
 export default {

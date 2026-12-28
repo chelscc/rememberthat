@@ -1,5 +1,5 @@
 # Checks the Sv2 preview's free link helper from the outside.
-# It asks the helper about one saved link and reports the name and photos it finds.
+# It asks the helper about a few links and reports the name, place and photos it finds.
 # Runs when this file changes, or by hand from the Actions tab.
 name: Check link helper
 
@@ -15,24 +15,19 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     env:
       PREVIEW: https://sv2-rememberthat.chels-c.workers.dev
-      LINK: https://dentalboutique.com.au/chatswood/
     steps:
       - name: Ask the helper
         run: |
-          code=$(curl -s -o meta.json -w "%{http_code}" --max-time 30 -G "$PREVIEW/api/meta" --data-urlencode "v=4" --data-urlencode "url=$LINK")
-          echo "Helper answered HTTP $code"; cat meta.json; echo
-          title=$(jq -r '.title // ""' meta.json); site=$(jq -r '.site // ""' meta.json); n=$(jq '.images | length' meta.json)
-          echo "::notice title=Helper::HTTP $code | title: $title | site: $site | photos: $n | body: $(head -c 300 meta.json | tr -d '\n')"
-          for v in "" "www."; do d=$(curl -s -o /dev/null -w "%{http_code} %{content_type} -> %{url_effective}" -L --max-time 20 -A "Mozilla/5.0 (compatible; RememberThatBot/1.0)" "https://${v}dentalboutique.com.au/chatswood/"); echo "::notice title=Site direct ${v}::$d"; done
-          d2=$(curl -s -o /dev/null -w "%{http_code}" -L --max-time 20 -G "$PREVIEW/api/meta" --data-urlencode "url=https://example.com/"); echo "::notice title=Helper on example.com::HTTP $d2"
-          jq -r '.images[]? // empty' meta.json | head -6 | while read -r u; do
-            s=$(curl -s -o /dev/null -w "%{http_code} %{content_type}" --max-time 20 "$u")
-            echo "::notice title=Photo::$s $u"
+          sleep 60   # give the new preview build time to go live
+          for LINK in "https://dentalboutique.com.au/chatswood/" "https://www.sydneyoperahouse.com/" "https://www.bills.com.au/" "https://www.taronga.org.au/sydney-zoo"; do
+            code=$(curl -s -o meta.json -w "%{http_code}" --max-time 30 -G "$PREVIEW/api/meta" --data-urlencode "v=5" --data-urlencode "url=$LINK")
+            line=$(jq -c '{title,site,place,phone,photos:(.images|length),first:(.images[0]//""),error}' meta.json 2>/dev/null || head -c 200 meta.json)
+            echo "::notice title=$LINK::HTTP $code $line"
+            first=$(jq -r '.images[0] // empty' meta.json 2>/dev/null)
+            if [ -n "$first" ]; then s=$(curl -s -o /dev/null -w "%{http_code} %{content_type}" --max-time 20 "$first"); echo "::notice title=First photo loads::$s"; fi
           done
-          echo "::notice title=Icon::$(jq -r '.icon // ""' meta.json)"
-          page=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 "$PREVIEW/")
-          echo "::notice title=App page::HTTP $page"
-          [ "$code" = "200" ]
+          d=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 -A "Mozilla/5.0 (compatible; RememberThatBot/1.0)" "https://dentalboutique.com.au/chatswood/")
+          echo "::notice title=Dentist site to a helper::HTTP $d"

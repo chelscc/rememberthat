@@ -1291,6 +1291,34 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 .pfpic.cur{outline:3px solid var(--accent);outline-offset:-3px}
 .pfpic img{width:100%;height:100%;object-fit:cover;display:block}
 .pfbtns{display:flex;gap:8px}
+
+/* photos always fill their space */
+.dhero img,.ic-ph img,.tile img,.ibph img,.cpth img,.dupimg img:not(.ico){object-fit:cover!important}
+.dhero.img{cursor:zoom-in}
+.dhero.repos{cursor:grab;touch-action:none;animation:none!important}.dhero.repos:active{cursor:grabbing}
+.dhero.repos img{animation:none!important;transition:none!important;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.dhero.repos::after{content:"";position:absolute;inset:0;border:3px solid var(--accent);border-radius:inherit;pointer-events:none}
+.rpbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:12px;background:rgba(255,255,255,.95);color:var(--ink);font-weight:600;font-size:14px}
+.rpbar span{flex:1;display:flex;align-items:center;gap:8px}
+.dhero.repos .dx,.dhero.repos .pcam,.dhero.repos .vplay{display:none}
+
+/* Where it's filed */
+.filed .fdbox,.fdbox{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.fdr+.fdr{border-top:1px solid var(--line)}
+.fdh{width:100%;display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:50px;padding:0 14px;text-align:left;color:var(--ink)}
+.fdh:hover{background:var(--soft)}
+.fdk{color:var(--muted);font-size:14px;font-weight:600}
+.fdv{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fdnone{color:var(--muted2);font-weight:500}
+.fddot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.fdc{color:var(--muted2);display:flex;transition:transform .2s}.fdr.op .fdc{transform:rotate(90deg)}
+.fded{padding:4px 14px 14px;background:var(--soft)}
+.fdchips{flex-wrap:wrap;padding-top:10px}
+.fded .colin{margin-top:10px}
+.fdedit{padding:6px 14px 14px;margin-top:18px;background:var(--soft);border-color:var(--line)}
+.fdt{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
+.fdedit .flab{margin-top:12px}
+@media (max-width:560px){.fdh{grid-template-columns:92px minmax(0,1fr) auto}}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1324,6 +1352,7 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 "use strict";
 /* icons: thin line icons in the Lucide style */
 const I={
+move:'<path d="M12 2v20"/><path d="m15 19-3 3-3-3"/><path d="m19 9 3 3-3 3"/><path d="M2 12h20"/><path d="m5 9-3 3 3 3"/><path d="m9 5 3-3 3 3"/>',
 map:'<path d="M14.1 5.55a2 2 0 0 0 1.8 0l3.65-1.83A1 1 0 0 1 21 4.62v12.76a1 1 0 0 1-.55.9l-4.55 2.27a2 2 0 0 1-1.8 0l-4.2-2.1a2 2 0 0 0-1.8 0l-3.65 1.83A1 1 0 0 1 3 19.38V6.62a1 1 0 0 1 .55-.9L8.1 3.45a2 2 0 0 1 1.8 0z"/><path d="M15 5.76v15"/><path d="M9 3.24v15"/>',
 upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
 clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
@@ -1450,7 +1479,7 @@ function load(){try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch
  if(!S.postDemo){S.postDemo=1;const sd=seed(),L=sd.find(x=>/Chicken laksa/.test(x.title)),lk=S.items.find(x=>/Chicken laksa/.test(x.title||""));if(lk&&L){lk.link=L.link;lk.post=L.post;lk.aiFill=L.aiFill;if(!lk.img)lk.img=L.img;lk.f=Object.assign({},L.f,lk.f||{});if(/Ingredients are in the caption/.test(lk.notes||""))lk.notes=L.notes}if(!S.items.some(x=>x.id==="sfb"))S.items.push(sd.find(x=>x.id==="sfb"))}}
 const capH=t=>esc(t).replace(/#(\w+)/g,'<span class="tag">#$1</span>').replace(/\n/g,"<br>");
 function postH(i){if(!i.post)return "";const so=socialOf(i)||"Web",pc=i.post,long=(pc.caption||"").length>160;
- return `<section class="nsec"><h3>The post</h3><div class="npost"><div class="nph">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:`<span class="nphi">${ic("image",18,2)}</span>`}<div><b>${esc(pc.by)}</b><span>${so} ${pc.kind==="video"?(so==="Instagram"?"reel":"video"):"post"}</span></div></div>${pc.caption?`<p class="ncap${bCap?" full":""}">${capH(pc.caption)}</p>${long?`<button class="bshow" data-act="pcap" aria-expanded="${bCap}">${bCap?"Show less":"Show full caption"}</button>`:""}`:""}</div></section>`}
+ return `<section class="nsec"><h3>The post</h3><div class="npost"><div class="nph">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:`<span class="nphi">${ic("image",18,2)}</span>`}<div><b>${esc(pc.by)}</b><span>${so} ${pc.kind==="video"?(so==="Instagram"?"reel":"video"):"post"}</span></div></div>${pc.caption?`<p class="ncap${bCap?" full":""}">${capH(pc.caption)}</p>${long?`<button class="bshow" data-act="pcap" aria-expanded="${bCap}">${bCap?"Show less":"Show full caption"}</button>`:""}`:""}</div></section>`}
 function recipeH(i){const f=i.f||{};if(i.cat!=="recipes"||!(f.ingredients||f.steps))return "";const ing=(f.ingredients||"").split("\n").map(x=>x.trim()).filter(Boolean),st=(f.steps||"").split("\n").map(x=>x.trim()).filter(Boolean),got=i.got||[];
  return `<section class="nsec"><h3>Recipe</h3>${i.aiFill?`<p class="nai">${ic("sparkles",14,2)}Filled in from the ${i.aiFill==="video"?"video":"caption"}. Give it a quick check.</p>`:""}
  ${ing.length?`<h4 class="nh4">Ingredients<span id="ingN">${got.filter(k=>k<ing.length).length}/${ing.length}</span></h4><ul class="ning">${ing.map((t,k)=>{const on=got.includes(k);return `<li><button type="button" class="nck${on?" on":""}" data-ing="${k}" aria-pressed="${on}"><span class="bx">${ic("check",13,3)}</span><span class="tx">${esc(t)}</span></button></li>`}).join("")}</ul>`:""}
@@ -1465,7 +1494,7 @@ function ibTick(){clearTimeout(ibTm);const now=Date.now();let next=Infinity;
  for(const k in ibDone){const left=ibDone[k].t+IBHOLD-now;if(left<=0)delete ibDone[k];else next=Math.min(next,left)}
  if(ibAll){const left=ibAll.t+6000-now;if(left<=0)ibAll=null;else next=Math.min(next,left)}
  if(next<Infinity)ibTm=setTimeout(()=>{ibTick();if(route.v==="inbox"&&!openId)render()},next+30)}
-function ibThumb(i,g,so){return !i.img&&i.icon?`<span class="ic-ph ibph ibico"><img referrerpolicy="no-referrer" src="${esc(i.icon)}" alt=""></span>`:i.img?`<span class="ic-ph ibph"><img referrerpolicy="no-referrer" src="${i.img}" alt=""></span>`:`<span class="ic-ph ibph" style="--c:${g.c}">${ic(so?"image":g.icon,20,1.6)}</span>`}
+function ibThumb(i,g,so){return !i.img&&i.icon?`<span class="ic-ph ibph ibico"><img referrerpolicy="no-referrer" src="${esc(i.icon)}" alt=""></span>`:i.img?`<span class="ic-ph ibph"><img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt=""></span>`:`<span class="ic-ph ibph" style="--c:${g.c}">${ic(so?"image":g.icon,20,1.6)}</span>`}
 function vInboxB(){
  const now=Date.now(),open=inbox();
  const list=live().filter(i=>!i.cat||ibDone[i.id]).sort((a,b)=>b.created-a.created);
@@ -1555,8 +1584,8 @@ function meta(i){const c=catOf(i);const bits=[c.name];if(i.sub)bits.push(i.sub);
  const nx=nextOf(i);if(nx)bits.push(nice(nx.d));return bits.join(" · ")}
 const tile=(c,big)=>`<span class="tile${big?" big":""}" style="--c:${c.c}">${ic(c.icon,big?28:20)}</span>`;
 const pillUp=i=>{const h=pill(i);return h.includes('class="pt"')?h:""};
-const rowS=i=>`<button class="row card hov" data-open="${i.id}">${i.img?`<span class="tile ph"><img referrerpolicy="no-referrer" src="${i.img}" alt=""></span>`:tile(catOf(i))}<span class="rt"><b>${esc(i.title)}</b><small>${esc(meta(i))}</small><small class="rsav">Saved ${ago(i.created).toLowerCase()}</small></span>${pillUp(i)}<span class="rfoot">${ic("clock",13,2)}Saved ${ago(i.created).toLowerCase()}</span></button>`;
-const row=i=>`<button class="row card hov" data-open="${i.id}">${i.img?`<span class="tile ph"><img referrerpolicy="no-referrer" src="${i.img}" alt=""></span>`:tile(catOf(i))}<span class="rt"><b>${esc(i.title)}</b><small>${esc(meta(i))}</small></span>${pill(i)}</button>`;
+const rowS=i=>`<button class="row card hov" data-open="${i.id}">${i.img?`<span class="tile ph"><img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt=""></span>`:tile(catOf(i))}<span class="rt"><b>${esc(i.title)}</b><small>${esc(meta(i))}</small><small class="rsav">Saved ${ago(i.created).toLowerCase()}</small></span>${pillUp(i)}<span class="rfoot">${ic("clock",13,2)}Saved ${ago(i.created).toLowerCase()}</span></button>`;
+const row=i=>`<button class="row card hov" data-open="${i.id}">${i.img?`<span class="tile ph"><img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt=""></span>`:tile(catOf(i))}<span class="rt"><b>${esc(i.title)}</b><small>${esc(meta(i))}</small></span>${pill(i)}</button>`;
 
 /* ---------- views ---------- */
 const EXAMPLES=["that dumpling place","a serum tip","a recipe reel","a show to watch","a gift idea","the green café"];
@@ -1572,7 +1601,7 @@ function vCap(){
  </form>`;
 }
 const card=i=>{const c=catOf(i),nx=nextOf(i);const sub=[i.sub,i.place,nx?nice(nx.d):"",i.f&&i.f.price].filter(Boolean).join(" · ")||c.name;
- return `<button class="sc card hov" data-open="${i.id}"><span class="scv${i.img?" img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,34,1.4)}</span><span class="scb"><b>${esc(i.title)}</b><small>${esc(sub)}</small>${(pill.card=1,pill(i))}${(pill.card=0,"")}</span></button>`};
+ return `<button class="sc card hov" data-open="${i.id}"><span class="scv${i.img?" img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,34,1.4)}</span><span class="scb"><b>${esc(i.title)}</b><small>${esc(sub)}</small>${(pill.card=1,pill(i))}${(pill.card=0,"")}</span></button>`};
 function shelf(id,head,count,items,extra){
  return `<section class="shelf"><div class="sh-h">${head}${count!=null?`<span class="cnt">${count}</span>`:""}<span class="sp"></span>${extra||""}<span class="sh-arr"><button class="ib" data-scroll="${id}" data-dir="-1" aria-label="Scroll back">${ic("left",16,2)}</button><button class="ib" data-scroll="${id}" data-dir="1" aria-label="Scroll on">${ic("right",16,2)}</button></span></div><div class="sh-row" id="row-${id}">${items}</div></section>`;
 }
@@ -1629,7 +1658,7 @@ function vInboxA(){
  ${LB()&&route.peek?"":`<p class="psub">${list.length?"Sort these when you have a sec. Each one has a best guess to get you started.":"Everything you save in a hurry lands here."}</p>`}
  ${tidy.map(([cid,a])=>`<div class="tidy card">${ic("sparkles",18,1.8)}<span class="rt"><b>${a.length} saves look like ${esc(catById(cid).name)}</b><small>${a.map(x=>esc(x.title)).join(", ")}</small></span><button class="btn pri sm" data-tidy="${cid}">Sort them all</button></div>`).join("")}
  ${LB()&&route.peek?peakH():list.length?`<div class="igrid">${list.map(i=>{const g=catById(guess(i)),so=socialOf(i);return `<article class="icard card">
-  <button class="ic-top" data-open="${i.id}">${i.img?`<span class="ic-ph"><img referrerpolicy="no-referrer" src="${i.img}" alt=""></span>`:`<span class="ic-ph" style="--c:${g.c}">${ic(so?"image":g.icon,26,1.5)}</span>`}<span class="rt"><b>${esc(i.title)}</b><small>${so?`From ${so} · `:""}Saved ${ago(i.created).toLowerCase()}</small>${i.notes?`<span class="ic-n">${esc(i.notes)}</span>`:""}</span></button>
+  <button class="ic-top" data-open="${i.id}">${i.img?`<span class="ic-ph"><img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt=""></span>`:`<span class="ic-ph" style="--c:${g.c}">${ic(so?"image":g.icon,26,1.5)}</span>`}<span class="rt"><b>${esc(i.title)}</b><small>${so?`From ${so} · `:""}Saved ${ago(i.created).toLowerCase()}</small>${i.notes?`<span class="ic-n">${esc(i.notes)}</span>`:""}</span></button>
   <div class="ic-guess"><span class="note">Looks like</span><span class="pill" style="background:color-mix(in srgb,${g.c} 16%,var(--surface));color:color-mix(in srgb,${g.c} 70%,var(--ink))">${esc(g.name)}</span></div>
   <div class="ic-acts"><button class="btn pri sm" data-sort="${i.id}" data-to="${g.id}">Sort it</button><button class="btn sec sm" data-open="${i.id}">Move to</button><span class="sp"></span><button class="ib sm2" data-bin="${i.id}" aria-label="Delete ${esc(i.title)}" title="Delete">${ic("trash",17,1.8)}</button></div>
  </article>`}).join("")}</div>`
@@ -1648,7 +1677,7 @@ function vCat(){
   ${fRen&&route.sub?`<div class="fnew" style="max-width:420px"><label class="sr" for="fRenIn">Folder name</label><input class="field" id="fRenIn" value="${esc(route.sub)}"><button class="btn pri sm" data-act="frenok">Save</button><button class="btn sec sm" data-act="fren">Cancel</button></div>`:`<h1 class="ptitle" style="margin:0">${esc(route.sub||c.name)}</h1>`}
   <span class="note">${(route.sub?items:all).length} saved${route.sub?"":subs.length?` · ${subs.length} folder${subs.length>1?"s":""}`:""}</span></div>
   <div class="acts3">${route.sub?`<button class="btn sec sm" data-act="fren">${ic("pencil",16,2)}Rename</button><button class="btn sec sm fdel" data-act="fdel">${ic("trash",16,2)}Delete folder</button>`:`<button class="btn sec sm" data-act="fnew">${ic("folder",16,2)}New folder</button>`}<button class="btn pri sm" data-act="addto" data-c="${c.id}">${ic("plus",16,2.2)}Add to ${esc(route.sub||c.name)}</button></div></div>
- ${!route.sub&&(subs.length||fNew)?`<div class="sech"><h2>Folders</h2><span class="note">${subs.length}</span></div><div class="folders">${subs.map(s=>{const n=all.filter(i=>i.sub===s).length;return `<button class="folder" style="--c:${c.c}" data-sub="${esc(s)}"><span class="fi">${ic("folder",20,1.8)}</span><span><b>${esc(s)}</b><small>${n} save${n===1?"":"s"}</small></span>${(()=>{const its=all.filter(i=>i.sub===s).slice(0,3);return its.length?`<span class="fstk" aria-hidden="true">${its.map((it,k)=>`<i style="--k:${k};--c:${catOf(it).c}">${it.img?`<img referrerpolicy="no-referrer" src="${it.img}" alt="">`:""}</i>`).join("")}</span>`:""})()}</button>`}).join("")}${fNew?`<div class="fnew"><label class="sr" for="fNewIn">New folder name</label><input class="field" id="fNewIn" placeholder="Folder name, e.g. Fiction"><button class="btn pri sm" data-act="fnewok">Create</button><button class="ib sm2" data-act="fnew" aria-label="Cancel">${ic("x",16,2)}</button></div>`:`<button class="folder new" data-act="fnew"><span class="fi">${ic("plus",20,2)}</span>New folder</button>`}</div>`:""}
+ ${!route.sub&&(subs.length||fNew)?`<div class="sech"><h2>Folders</h2><span class="note">${subs.length}</span></div><div class="folders">${subs.map(s=>{const n=all.filter(i=>i.sub===s).length;return `<button class="folder" style="--c:${c.c}" data-sub="${esc(s)}"><span class="fi">${ic("folder",20,1.8)}</span><span><b>${esc(s)}</b><small>${n} save${n===1?"":"s"}</small></span>${(()=>{const its=all.filter(i=>i.sub===s).slice(0,3);return its.length?`<span class="fstk" aria-hidden="true">${its.map((it,k)=>`<i style="--k:${k};--c:${catOf(it).c}">${it.img?`<img referrerpolicy="no-referrer" src="${it.img}" style="object-position:${posOf(it)}" alt="">`:""}</i>`).join("")}</span>`:""})()}</button>`}).join("")}${fNew?`<div class="fnew"><label class="sr" for="fNewIn">New folder name</label><input class="field" id="fNewIn" placeholder="Folder name, e.g. Fiction"><button class="btn pri sm" data-act="fnewok">Create</button><button class="ib sm2" data-act="fnew" aria-label="Cancel">${ic("x",16,2)}</button></div>`:`<button class="folder new" data-act="fnew"><span class="fi">${ic("plus",20,2)}</span>New folder</button>`}</div>`:""}
  ${(()=>{const its=route.sub?all.filter(i=>i.sub===route.sub):all;const placed=its.some(i=>i.x!=null);let vm=route.mode==="map"&&placed?"map":"list";
   const tog=!placed?"":`<div class="seg vseg" role="group" aria-label="View"><button class="${vm==="list"?"on":""}" data-mode="list" aria-pressed="${vm==="list"}">List</button>${placed?`<button class="${vm==="map"?"on":""}" data-mode="map" aria-pressed="${vm==="map"}">Map</button>`:""}</div>`;
   const head=`<h2 class="sh-t">${route.sub?"In this folder":"All saves"}</h2>`;
@@ -1722,7 +1751,7 @@ function vBin(){
 }
 
 /* ---------- item page (drawer) ---------- */
-let dEdit=false,dOpen=[];
+let dEdit=false,dOpen=[];fdCat=false;
 function vItem(i){if(AB==="b"&&!dEdit){$("drawer").classList.add("bd");$("drawer").classList.toggle("nd",LV==="b");return LV==="b"?vItemN(i):vItemB(i)}$("drawer").classList.remove("bd");return vItemA(i)}
 function vItemA(i){
  const c=catOf(i),st=ST[i.cat],nx=nextOf(i),f=i.f||{};
@@ -1740,8 +1769,8 @@ function vItemA(i){
  const saved=new Date(i.created).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
  const rate=!["birthdays","lifeadmin","subscriptions"].includes(i.cat)&&i.cat;
  const qp=encodeURIComponent(i.place||"");
- const hero=`<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,52,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
- <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="plink">${ic("link",17)}Paste image link</button><div class="plink" id="plink"><label class="sr" for="pUrl">Image link</label><input id="pUrl" type="url" inputmode="url" placeholder="https://…/photo.jpg"><button type="button" class="btn pri sm" data-act="plinkgo">Add</button></div><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>`;
+ const hero=`<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,52,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
+ <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="plink">${ic("link",17)}Paste image link</button><div class="plink" id="plink"><label class="sr" for="pUrl">Image link</label><input id="pUrl" type="url" inputmode="url" placeholder="https://…/photo.jpg"><button type="button" class="btn pri sm" data-act="plinkgo">Add</button></div><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" data-act="pmove">${ic("move",17)}Move photo</button><button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>`;
  const so=statOpts(i.cat),cur=curStat(i);
  const segH=so?`<div class="seg dseg ${so.length>1?"three":""}" role="group" aria-label="Status">${[...so,"None"].map(o=>`<button class="${cur===o?"on":""}" data-stat="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:"";
  const SFi=SF[i.cat]||[];
@@ -1764,14 +1793,15 @@ function vItemA(i){
  ${!i.cat?`<div class="dlong"><small>Give it a home</small><div class="chips" style="flex-wrap:wrap;margin-top:8px">${CATS.map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div></div>`:""}`;
  const edit=`<label class="flab" for="ttl">Title</label><input class="fin" id="ttl" value="${esc(i.title)}">
  <label class="flab" for="dplace">Place</label><input class="fin" id="dplace" value="${esc(i.place||"")}" placeholder="e.g. Darling St, Balmain">
+ <div class="fdbox fdedit"><div class="fdt">Where it's filed</div><label class="flab" for="dcat">Category</label><select class="fin" id="dcat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+ ${i.cat?`<label class="flab">Folder</label>${subH("df-")}`:""}
+ <label class="flab">Collections</label>${collH}</div>
  ${so?`<label class="flab">Status</label>${segH}`:""}
  ${(SF[i.cat]||[]).map(fl=>`<label class="flab" ${fl.t!=="s"?`for="df-${fl.k}"`:""}>${esc(fl.l)}</label>${fieldUI(fl,f[fl.k],"df-")}`).join("")}
  ${xKeys(f).map(k=>`<label class="flab" for="df-${esc(k)}">${esc(k.slice(2))}</label><input class="field" id="df-${esc(k)}" data-fk="${esc(k)}" value="${esc(f[k])}">`).join("")}
  <label class="flab">Other detail</label>${othH}
  <label class="flab" for="nts">Notes</label><textarea class="notes" id="nts" style="margin-top:0" placeholder="Who told you, what to order, when to go">${esc(i.notes)}</textarea>
- <label class="flab" for="dcat">Category</label><select class="fin" id="dcat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
- ${i.cat?`<label class="flab">Folder</label>${subH("df-")}`:""}
- <label class="flab">Collections</label>${collH}`;
+`;
  return `${hero}
  <div class="dcrumb"><span class="pill" style="background:color-mix(in srgb,${c.c} 16%,var(--surface));color:color-mix(in srgb,${c.c} 70%,var(--ink))">${esc(c.name)}${i.sub?" › "+esc(i.sub):""}</span><span class="note">Saved ${saved}</span></div>
  <h2 class="dtitle">${esc(i.title)}</h2>
@@ -1792,7 +1822,7 @@ function pillB(i){
  if(o&&cs&&cs!==o[0])return pill(i);
  return "";}
 const cardB=i=>{const c=catOf(i),nx=nextOf(i);const sub=[i.sub,i.place,nx?nice(nx.d):""].filter(Boolean)[0]||c.name;
- return `<button class="sc card hov" data-open="${i.id}"><span class="scv${i.img?" img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,34,1.4)}</span><span class="scb"><b>${esc(i.title)}</b><small>${esc(sub)}</small>${(pill.card=1,pillB(i))}${(pill.card=0,"")}</span></button>`};
+ return `<button class="sc card hov" data-open="${i.id}"><span class="scv${i.img?" img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,34,1.4)}</span><span class="scb"><b>${esc(i.title)}</b><small>${esc(sub)}</small>${(pill.card=1,pillB(i))}${(pill.card=0,"")}</span></button>`};
 function vHomeB(){
  const recent=live().filter(i=>i.cat).sort((a,b)=>b.created-a.created).slice(0,10);
  const h=new Date().getHours();
@@ -1830,8 +1860,8 @@ function vItemB(i){
  const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
  const primary=i.link?`<a class="btn pri" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}Open</a>`:i.place?`<button class="btn pri" data-act="dir">${ic("nav",17,2)}Directions</button>`:`<button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`;
  const editSec=(i.link||i.place)?`<button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button>`:"";
- return `<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
- <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
+ return `<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
+ <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" data-act="pmove">${ic("move",17)}Move photo</button><button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
  <p class="bmeta" style="--c:${c.c}"><span class="bdot"></span>${esc(c.name)}${i.sub?" › "+esc(i.sub):""}<span aria-hidden="true">·</span>Saved ${saved}${socialOf(i)?` <span aria-hidden="true">·</span> From ${socialOf(i)}`:""}</p>
  <h2 class="btitle">${esc(i.title)}</h2>
  ${whenTxt?`<div class="bwhen ${nx.days<=7?"soon":""}">${ic("clock",17,2)}${whenTxt}</div>`:""}
@@ -1971,7 +2001,7 @@ function back(){route=hist.pop()||{v:"home"};swap(()=>{render();scrollTop()})}
 function scrollTop(){try{(framed?$("app"):window).scrollTo({top:0})}catch(e){}}
 
 /* overlays */
-function openItem(id){const i=byId(id);if(!i)return;openId=id;openedAt=Date.now();bCap=false;vPlay=false;vPause=false;RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,6);try{localStorage.setItem("rt-sv2-laws-recent",JSON.stringify(RECENT))}catch(e){}dEdit=false;dOpen=[];bFacts=false;bMore=false;bPick=false;closeSheet(true);$("drawer").innerHTML=vItem(i);setOrigin($("drawer"));$("drawer").classList.add("on");post([]);$("drawer").scrollTop=0;$("scrim").classList.add("on");setTimeout(()=>{const b=$("drawer").querySelector(".backp");b&&b.focus({preventScroll:true})},50)}
+function openItem(id){const i=byId(id);if(!i)return;openId=id;openedAt=Date.now();bCap=false;vPlay=false;vPause=false;RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,6);try{localStorage.setItem("rt-sv2-laws-recent",JSON.stringify(RECENT))}catch(e){}dEdit=false;dOpen=[];fdCat=false;bFacts=false;bMore=false;bPick=false;closeSheet(true);$("drawer").innerHTML=vItem(i);setOrigin($("drawer"));$("drawer").classList.add("on");post([]);$("drawer").scrollTop=0;$("scrim").classList.add("on");setTimeout(()=>{const b=$("drawer").querySelector(".backp");b&&b.focus({preventScroll:true})},50)}
 function refreshItem(){if(!openId)return;const i=byId(openId);if(i){const sp=segSnap();$("drawer").innerHTML=vItem(i);post(sp)}}
 function closeItem(){dirPopHide();openId=null;$("drawer").classList.remove("on")}
 function openSheet(text,cat){sheetCat=cat||null;sd={f:{},open:[],place:"",link:"",img:null,change:false,title:text||"",notes:"",sub:"",coll:[]};defStat();closeItem();$("sheet").innerHTML=vSheet();$("sheet").classList.add("on");$("scrim").classList.add("on");setTimeout(()=>{const t=$("sT");t&&t.focus({preventScroll:true})},80)}
@@ -2199,7 +2229,7 @@ function lawText(){const y=LAWS.filter(l=>OK[l[0]]),no=LAWS.filter(l=>!OK[l[0]])
 function zgH(i){const F=SF[i.cat]||[];if(!F.length)return "";const f=i.f||{},n=F.filter(x=>f[x.k]).length;return `<span class="zg"><i style="--p:${Math.round(n/F.length*100)}%"></i>${n} of ${F.length} filled</span>`}
 function goalH(left){const done=live().filter(i=>i.cat&&Date.now()-i.created<7*DAY).length,tot=done+left;return `<div class="goal"><div class="gtop"><b>${left===1?"1 to go":`${left} to go`}</b><small>${done} of ${tot} sorted this week</small>${pin(8)}</div><div class="gbar"><i style="--p:${Math.round(done/tot*100)}%"></i></div></div>`}
 function peakH(){return `<div class="peak"><span class="pk">${ic("check",34,2.6)}</span><h2>Inbox clear${pin(9)}</h2><p>Everything has a folder now. Want to move one? Just open it and tap Edit.</p>${route.peek?`<button class="btn sec sm" data-lawpeek="1">Back to my Inbox</button>`:""}</div>`}
-function recentH(){let ids=RECENT.map(byId).filter(i=>i&&!i.binned&&live().includes(i));const lab=ids.length?"Recently opened":"Recently saved";if(!ids.length)ids=live().slice().sort((a,b)=>b.created-a.created).slice(0,4);return `<div class="sech"><h2>${lab}${pin(14)}</h2></div><div class="recent">${ids.slice(0,4).map(i=>{const c=catOf(i);return `<button class="rchip" data-open="${i.id}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:`<span class="dot"></span>`}${esc(i.title)}</button>`}).join("")}</div><div class="sech"><h2>Everything</h2></div>`}
+function recentH(){let ids=RECENT.map(byId).filter(i=>i&&!i.binned&&live().includes(i));const lab=ids.length?"Recently opened":"Recently saved";if(!ids.length)ids=live().slice().sort((a,b)=>b.created-a.created).slice(0,4);return `<div class="sech"><h2>${lab}${pin(14)}</h2></div><div class="recent">${ids.slice(0,4).map(i=>{const c=catOf(i);return `<button class="rchip" data-open="${i.id}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:`<span class="dot"></span>`}${esc(i.title)}</button>`}).join("")}</div><div class="sech"><h2>Everything</h2></div>`}
 function defStat(){return;const o=statOpts(sheetCat);if(o){if(!sd.open.includes("status"))sd.open.push("status");if(!sd.f.status)sd.f.status=o[0]}}
 function lawShow(k){lawHi=k;LAWS[k-1][4]();setTimeout(()=>{const p=document.querySelector(`.lawpin[data-law="${k}"]`);if(p){try{p.scrollIntoView({block:"center",behavior:"smooth"})}catch(e){}const h=p.parentElement;h&&h.classList.add("lawflash");p.classList.add("ping");setTimeout(()=>{h&&h.classList.remove("lawflash");p.classList.remove("ping")},1800)}const li=$("lpi-"+k);li&&li.scrollIntoView&&li.scrollIntoView({block:"nearest"})},120)}
 function lawRefresh(){const lp=$("lawp");if(lp&&LB()&&lawOpen)lp.innerHTML=vLaws();document.querySelectorAll(".lawpin").forEach(p=>{const k=+p.dataset.law;p.classList.toggle("hi",lawHi===k);p.innerHTML=k===15?ic("star",11,2.6):k});const ab=$("abbar");if(ab)ab.innerHTML=vLV()}
@@ -2227,15 +2257,14 @@ function vItemN(i){
  if(f.price)facts.push(["Price",esc(f.price)+(f.often?" · "+esc(f.often):"")]);
  (SF[i.cat]||[]).forEach(fl=>{if(f[fl.k]&&!["price","often","renew","date","md","year","status"].includes(fl.k)&&!(i.cat==="recipes"&&["ingredients","steps"].includes(fl.k)))facts.push([fl.l,esc(f[fl.k])])});
  xKeys(f).forEach(k=>facts.push([esc(k.slice(2)),esc(f[k])]));
- if((i.coll||[]).length)facts.push([i.coll.length>1?"Collections":"Collection",i.coll.map(esc).join(", ")]);
  if(i.link&&!i.post)facts.push(["Link",`<a href="https://${esc(i.link)}" target="_blank" rel="noopener">${esc(i.link)}</a>`]);
  const shown=bFacts?facts:facts.slice(0,4);
  const whenTxt=nx?(i.cat==="birthdays"?`Birthday ${nice(nx.d)}${ageOf(i)?` · turns ${ageOf(i)}`:""}`:i.cat==="subscriptions"?`Renews ${nice(nx.d)}`:`Due ${nice(nx.d)}`):"";
  const g=!i.cat?catById(guess(i)):null;
  const SFi=SF[i.cat]||[];
  const xrow=(lab,inner)=>`<div class="nedit"><div class="nlab">${lab}</div>${inner}</div>`;
- const openH=dOpen.map(k=>{const fl=SFi.find(x=>x.k===k);if(fl)return xrow(esc(fl.l),fieldUI(fl,f[k],"df-"));if(k==="sub")return xrow("Folder",`<div class="chips" style="flex-wrap:wrap">${subsFor(i.cat).map(s=>`<button type="button" class="chip ${i.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="df-">${esc(s)}</button>`).join("")}</div>`);if(k==="coll")return xrow("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`);if(k==="other")return xrow("Other detail",`<div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Colour"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`);return ""}).join("");
- const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
+ const openH=dOpen.filter(k=>k!=="sub"&&k!=="coll").map(k=>{const fl=SFi.find(x=>x.k===k);if(fl)return xrow(esc(fl.l),fieldUI(fl,f[k],"df-"));if(k==="sub")return xrow("Folder",`<div class="chips" style="flex-wrap:wrap">${subsFor(i.cat).map(s=>`<button type="button" class="chip ${i.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="df-">${esc(s)}</button>`).join("")}</div>`);if(k==="coll")return xrow("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`);if(k==="other")return xrow("Other detail",`<div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Colour"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`);return ""}).join("");
+ const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[])];
  const primary=i.link?`<a class="btn pri" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}${socialOf(i)?"Open "+socialOf(i):"Open link"}</a>`:i.place?`<button class="btn pri" data-act="dir">${ic("nav",17,2)}Directions</button>`:`<button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`;
  const editSec=(i.link||i.place)?`<button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button>`:"";
  const rowN=(lab,val,cls)=>`<div class="nr${cls?" "+cls:""}"><div class="nk">${lab}</div><div class="nv">${val}</div></div>`;
@@ -2245,8 +2274,8 @@ function vItemN(i){
  if(i.place)rows.push(rowN("Place",`<button class="nlink" data-act="dir" aria-haspopup="menu" aria-expanded="false">${esc(i.place)}${ic("right",15,2)}</button>`));
  shown.forEach(([k,v])=>rows.push(rowN(k,v)));
  const isVid=i.post&&i.post.kind==="video"&&i.img;
- return `<div class="dhero ${i.img?"img":""}${isVid?" vid":""}${isVid&&vPlay?" playing"+(vPause?" paused":""):""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button>${isVid?`<button type="button" class="vplay" data-act="vplay" aria-label="${vPlay?(vPause?"Play video":"Pause video"):"Play video"}">${vPlay&&!vPause?`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`}</button>${vPlay?`<div class="vbar"><i></i></div><span class="vnote">Preview: the real reel plays here</span>`:""}`:""}${i.post&&i.img?`<span class="hsrc">${ic("image",14,2)}${i.post.kind==="video"?"Still from the video":"Photo from the post"}</span>`:""}<button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
- <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
+ return `<div class="dhero ${i.img?"img":""}${isVid?" vid":""}${isVid&&vPlay?" playing"+(vPause?" paused":""):""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button>${isVid?`<button type="button" class="vplay" data-act="vplay" aria-label="${vPlay?(vPause?"Play video":"Pause video"):"Play video"}">${vPlay&&!vPause?`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`}</button>${vPlay?`<div class="vbar"><i></i></div><span class="vnote">Preview: the real reel plays here</span>`:""}`:""}${i.post&&i.img?`<span class="hsrc">${ic("image",14,2)}${i.post.kind==="video"?"Still from the video":"Photo from the post"}</span>`:""}<button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
+ <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" data-act="pmove">${ic("move",17)}Move photo</button><button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
  <header class="nhead">
   <p class="neye" style="--c:${c.c}"><span class="bdot"></span>${esc(i.cat?c.name:"Inbox")}${i.sub?` <span aria-hidden="true">›</span> ${esc(i.sub)}`:""}</p>
   <h2 class="ntitle">${esc(i.title)}</h2>
@@ -2255,6 +2284,7 @@ function vItemN(i){
  </header>
  ${!i.cat?`<section class="nsec nsort"><h3>Where does this go?</h3><p class="nsub">Looks like ${esc(g.name)}.</p><div class="row2"><button class="btn pri sm" data-moveto="${g.id}">Sort it</button><button class="btn sec sm" data-act="bpick" aria-expanded="${bPick}">Move to</button></div>${bPick?`<div class="chips" style="flex-wrap:wrap;margin-top:12px">${CATS.filter(x=>x.id!==g.id).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`:""}</section>`:""}
  ${rows.length?`<section class="nsec"><h3>About</h3><div class="nrows">${rows.join("")}</div>${facts.length>4?`<button class="bshow" data-act="bfacts">${bFacts?"Show less":`Show ${facts.length-4} more`}</button>`:""}</section>`:""}
+ ${filedN(i)}
  ${recipeH(i)}
  ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<section class="nsec"><h3>Notes</h3><p class="bnotes ntap" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
  ${(more.length||openH)?`<section class="nsec"><h3>Add details</h3>${openH}${more.length?`<div class="dchips">${(bMore?more:more.slice(0,3)).map(([a,l])=>`<button type="button" class="dchip" ${a}>${ic("plus",15,2)}${esc(l)}</button>`).join("")}${more.length>3?`<button type="button" class="dchip bmorec" data-act="bmore" aria-expanded="${bMore}">${bMore?"Show less":`${more.length-3} more`}${ic(bMore?"up":"down",15,2)}</button>`:""}</div>`:""}</section>`:""}
@@ -2276,7 +2306,7 @@ render=(f=>function(){const a=document.activeElement&&document.activeElement.id=
 let pf=null;const pfCache={};
 async function pfLoad(i){const cu=cleanUrl("https://"+i.link);if(pfCache[cu])return pfCache[cu];
  if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return {pics:[],off:true};
- try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch("/api/meta?v=4&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return {pics:[],err:true};const m=await r.json();
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch("/api/meta?v=5&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return {pics:[],err:true};const m=await r.json();
   const pics=[...new Set([...(m.images||[]),m.image].filter(u=>u&&/^https:\/\//.test(u)))];return pfCache[cu]={pics}}catch(_){return {pics:[],err:true}}}
 function pfRender(){const el=$("pfs");if(!el||!pf)return;const i=byId(pf.id);if(!i){pfClose();return}
  const dom=i.link?hostOf(i.link):"";let body;
@@ -2353,8 +2383,8 @@ function niceTitle(u){try{const x=new URL(u);const host=x.hostname.replace(/^www
 function decodeEnt(t){t=String(t||"");for(let k=0;k<3&&/&(#x?[0-9a-f]+|[a-z]+);/i.test(t);k++){const x=document.createElement("textarea");x.innerHTML=t;if(x.value===t)break;t=x.value}return t.replace(/\s+/g," ").trim()}
 function metaName(m,cu){const t=decodeEnt(m&&m.title),site=decodeEnt(m&&m.site),dom=hostOf(cu);if(!t&&!site)return{name:niceTitle(cu),sub:dom};if(!site||!t||(m.type||"")==="article")return{name:t||site,sub:site&&t?site:dom};if(t.toLowerCase().includes(site.toLowerCase()))return{name:t,sub:dom};let seg="";try{seg=decodeURIComponent(new URL(cu).pathname.split("/").filter(Boolean)[0]||"").replace(/[-_+]+/g," ")}catch(_){}const place=seg&&!/\d/.test(seg)&&seg.length<25&&t.toLowerCase().includes(seg.toLowerCase())?" "+seg.replace(/\b\w/g,c=>c.toUpperCase()):"";return{name:site+place,sub:t}}
 const hostOf=l=>(l||"").replace(/^https?:\/\//i,"").split(/[\/?#]/)[0].replace(/^www\./,"");
-async function fetchMeta(it){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?v=3&url="+encodeURIComponent("https://"+it.link),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();const cur=S.items.find(x=>x.id===it.id);if(!cur)return;const nm=metaName(m,"https://"+cur.link);let ch=true;cur.mv2=1;cur.mv3=1;if(cur.autoT&&(m.title||m.site)){cur.title=nm.name;cur.ptitle=nm.sub}if(m.site)cur.site=decodeEnt(m.site);if(m.image&&!cur.img&&/^https:\/\//.test(m.image))cur.img=m.image;if(m.icon&&/^https:\/\//.test(m.icon))cur.icon=m.icon;if(ch){save();render();setTimeout(()=>dupCheck(cur.id),300)}}catch(_){}}
-function tidyOldLinks(){let ch=false;(S.items||[]).forEach(it=>{if(/&(#x?[0-9a-f]+|[a-z]+);/i.test(it.title||"")){it.title=decodeEnt(it.title);ch=true}if(it.link&&!it.deleted&&((it.autoT&&!it.mv2)||(!it.img&&!it.mv3)))fetchMeta(it);if(/^https?:\/\/\S+$/i.test(it.title||"")){const cu=cleanUrl(it.title);it.title=niceTitle(cu);it.link=cu.replace(/^https?:\/\//i,"");it.autoT=1;ch=true;fetchMeta(it)}});if(ch)save()}
+async function fetchMeta(it){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?v=5&url="+encodeURIComponent("https://"+it.link),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();const cur=S.items.find(x=>x.id===it.id);if(!cur)return;const nm=metaName(m,"https://"+cur.link);let ch=true;cur.mv2=1;cur.mv3=1;if(cur.autoT&&(m.title||m.site)){cur.title=nm.name;cur.ptitle=nm.sub}if(m.site)cur.site=decodeEnt(m.site);if(m.image&&!cur.img&&/^https:\/\//.test(m.image))cur.img=m.image;if(m.icon&&/^https:\/\//.test(m.icon))cur.icon=m.icon;placeFill(cur,m);cur.mv4=1;if(ch){save();render();setTimeout(()=>dupCheck(cur.id),300)}}catch(_){}}
+function tidyOldLinks(){let ch=false;(S.items||[]).forEach(it=>{if(/&(#x?[0-9a-f]+|[a-z]+);/i.test(it.title||"")){it.title=decodeEnt(it.title);ch=true}if(it.link&&!it.deleted&&((it.autoT&&!it.mv2)||(!it.img&&!it.mv3)||(!it.place&&!it.mv4)))fetchMeta(it);if(/^https?:\/\/\S+$/i.test(it.title||"")){const cu=cleanUrl(it.title);it.title=niceTitle(cu);it.link=cu.replace(/^https?:\/\//i,"");it.autoT=1;ch=true;fetchMeta(it)}});if(ch)save()}
 let ibSel={};
 
 /* Save bar, option A: a link shows its real name, then 3 likely folders, More, and one Save */
@@ -2362,11 +2392,11 @@ let capS={v:"",sel:null,more:false,meta:null,mfor:"",tm:null,short:"",url:""};
 const capVal=v=>capS.short&&v===capS.short?capS.url:v;
 const isLink=v=>/^https?:\/\/\S+$/i.test((v||"").trim());
 function capReset(){capS={v:"",sel:null,more:false,meta:null,mfor:"",tm:null,short:"",url:""};const b=$("capSug");if(b)b.innerHTML=""}
-function capApply(it,v){if(!it||!capS.meta||capS.mfor!==cleanUrl(v.trim()))return;const m=capS.meta,nm=metaName(m,cleanUrl(v.trim()));if(m.title||m.site){it.title=nm.name;it.ptitle=nm.sub}if(m.site)it.site=decodeEnt(m.site);if(m.image&&!it.img&&/^https:\/\//.test(m.image))it.img=m.image;if(m.icon&&/^https:\/\//.test(m.icon))it.icon=m.icon;it.mv2=1;it.mv3=1;save()}
+function capApply(it,v){if(!it||!capS.meta||capS.mfor!==cleanUrl(v.trim()))return;const m=capS.meta,nm=metaName(m,cleanUrl(v.trim()));if(m.title||m.site){it.title=nm.name;it.ptitle=nm.sub}if(m.site)it.site=decodeEnt(m.site);if(m.image&&!it.img&&/^https:\/\//.test(m.image))it.img=m.image;if(m.icon&&/^https:\/\//.test(m.icon))it.icon=m.icon;placeFill(it,m);it.mv2=1;it.mv3=1;it.mv4=1;save()}
 function capInput(v){v=(v||"").trim();if(isLink(v)&&v!==capS.short){const cu=cleanUrl(v),sh=cu.replace(/^https?:\/\//i,"").replace(/\/$/,"");const inp=$("capT");if(inp&&sh&&sh!==v){inp.value=sh;capS.short=sh;capS.url=cu}}else if(v!==capS.short){capS.short="";capS.url=""}v=capVal(v);if(v!==capS.v){capS.v=v;capS.sel=null;capS.more=false}
  if(isLink(v)){const cu=cleanUrl(v);if(capS.mfor!==cu){capS.meta=null;capS.mfor=cu;clearTimeout(capS.tm);capS.tm=setTimeout(()=>capFetch(cu),350)}}
  capDraw()}
-async function capFetch(cu){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?v=3&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();if(capS.mfor===cu){capS.meta=m;capS.v&&capS.v!==""&&capDraw()}}catch(_){}}
+async function capFetch(cu){if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),7000);const r=await fetch("/api/meta?v=5&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return;const m=await r.json();if(capS.mfor===cu){capS.meta=m;capS.v&&capS.v!==""&&capDraw()}}catch(_){}}
 function capDraw(){const b=$("capSug");if(!b)return;const v=capS.v;if(!v){b.innerHTML="";return}
  const link=isLink(v),cu=link?cleanUrl(v):"",m=capS.meta&&capS.mfor===cu?capS.meta:null;
  const nm=link&&m?metaName(m,cu):null,title=link?(nm?nm.name:niceTitle(cu)):v,dom=link?hostOf(cu):"";
@@ -2402,6 +2432,51 @@ setTimeout(dupScan,1500);
 function notesEd(i){return `<section class="nsec dnotesw"><h3>Notes</h3><label class="sr" for="dNotesEd">Notes</label><textarea class="notes dnotes" id="dNotesEd" rows="3" placeholder="Anything to remember, like what to ask or when to go">${esc(i.notes||"")}</textarea><button type="button" class="btn sec sm" data-act="notesdone">Done</button></section>`}
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="dNotesEd"&&openId){const i=byId(openId);if(i){i.notes=t.value;save();t.style.height="auto";t.style.height=Math.min(t.scrollHeight,320)+"px"}}});
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="notesdone"]');if(!b)return;e.preventDefault();e.stopPropagation();const i=byId(openId);if(i)i.notes=(i.notes||"").trim();dOpen=dOpen.filter(k=>k!=="notes");save();refreshItem();render()},true);
+
+/* Cover photos fill the space; double-click the photo (or Move photo) to choose which part shows */
+const posOf=i=>i&&i.pos?`${Math.round(i.pos.x)}% ${Math.round(i.pos.y)}%`:"50% 50%";
+let rp=null;
+function rpStart(){const i=byId(openId),h=document.querySelector("#drawer .dhero.img"),im=h&&h.querySelector("img");if(!i||!im||rp)return;
+ const m=$("pmenu");m&&m.classList.remove("on");
+ rp={id:i.id,h,im,x:i.pos?i.pos.x:50,y:i.pos?i.pos.y:50,x0:i.pos?i.pos.x:50,y0:i.pos?i.pos.y:50,drag:null};
+ h.classList.add("repos");const bar=document.createElement("div");bar.className="rpbar";bar.innerHTML=`<span>${ic("move",16,2)}Drag to move the photo</span><button type="button" class="btn sec sm" data-rp="cancel">Cancel</button><button type="button" class="btn pri sm" data-rp="done">Done</button>`;h.appendChild(bar);
+ const b=bar.querySelector('[data-rp="done"]');b&&b.focus({preventScroll:true})}
+function rpRoom(){const r=rp.h.getBoundingClientRect(),nw=rp.im.naturalWidth||r.width,nh=rp.im.naturalHeight||r.height,sc=Math.max(r.width/nw,r.height/nh);return{w:Math.max(1,nw*sc-r.width),h:Math.max(1,nh*sc-r.height),fw:nw*sc-r.width,fh:nh*sc-r.height}}
+function rpSet(x,y){rp.x=Math.max(0,Math.min(100,x));rp.y=Math.max(0,Math.min(100,y));rp.im.style.objectPosition=`${rp.x}% ${rp.y}%`}
+function rpEnd(keep){if(!rp)return;const i=byId(rp.id);if(keep&&i){i.pos={x:Math.round(rp.x),y:Math.round(rp.y)};save()}else rp.im.style.objectPosition=`${rp.x0}% ${rp.y0}%`;
+ rp.h.classList.remove("repos");const bar=rp.h.querySelector(".rpbar");bar&&bar.remove();rp=null;if(keep){refreshItem();render();toast("Photo moved")}}
+document.addEventListener("dblclick",e=>{if(e.target.closest&&e.target.closest("#drawer .dhero.img")&&!e.target.closest("button")){e.preventDefault();rpStart()}});
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+ if(t.closest('[data-act="pmove"]')){e.preventDefault();e.stopPropagation();rpStart();return}
+ const b=t.closest("[data-rp]");if(b){e.preventDefault();e.stopPropagation();rpEnd(b.dataset.rp==="done");return}
+ if(rp&&t.closest(".dhero.repos")){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener("pointerdown",e=>{if(!rp||!e.target.closest||!e.target.closest(".dhero.repos")||e.target.closest(".rpbar"))return;e.preventDefault();rp.drag={px:e.clientX,py:e.clientY,x:rp.x,y:rp.y,room:rpRoom()};try{rp.h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{if(!rp||!rp.drag)return;const d=rp.drag;rpSet(d.room.fw>1?d.x-(e.clientX-d.px)/d.room.w*100:50,d.room.fh>1?d.y-(e.clientY-d.py)/d.room.h*100:50)});
+document.addEventListener("pointerup",()=>{if(rp)rp.drag=null});document.addEventListener("pointercancel",()=>{if(rp)rp.drag=null});
+document.addEventListener("keydown",e=>{if(!rp)return;if(e.key==="Escape"){e.preventDefault();e.stopPropagation();rpEnd(false)}else if(e.key==="Enter"){e.preventDefault();rpEnd(true)}else{const k={ArrowLeft:[-5,0],ArrowRight:[5,0],ArrowUp:[0,-5],ArrowDown:[0,5]}[e.key];if(k){e.preventDefault();rpSet(rp.x+k[0],rp.y+k[1])}}},true);
+
+/* Place, phone and hours from the website, only where you haven't filled them */
+const DAYS={Mo:"Mon",Tu:"Tue",We:"Wed",Th:"Thu",Fr:"Fri",Sa:"Sat",Su:"Sun"};
+const t12=t=>{const [h,m]=t.split(":").map(Number);if(isNaN(h))return t;const ap=h>=12&&h<24?"pm":"am",hh=h%12||12;return hh+(m?":"+String(m).padStart(2,"0"):"")+ap};
+function niceHours(h){return String(h||"").replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su)\b/g,d=>DAYS[d]).replace(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/g,(_,a,b)=>t12(a)+" to "+t12(b)).replace(/\s*-\s*/g," to ").slice(0,160)}
+function placeFill(it,m){if(!it||!m)return;it.f=it.f||{};if(m.place&&!it.place)it.place=decodeEnt(m.place);if(m.phone&&!it.f["x:Phone"])it.f["x:Phone"]=decodeEnt(m.phone);if(m.hours&&!it.f["x:Hours"])it.f["x:Hours"]=niceHours(decodeEnt(m.hours))}
+
+/* Where it's filed: Category, Folder and Collections together in one small block */
+var fdCat=false;
+function filedN(i){const c=catOf(i),subs=i.cat?subsFor(i.cat):[],cl=i.coll||[];
+ const none=t=>`<span class="fdnone">${t}</span>`;
+ const row=(lab,val,tog,open,ed)=>`<div class="fdr${open?" op":""}"><button type="button" class="fdh" data-fdtog="${tog}" aria-expanded="${open}"><span class="fdk">${lab}</span><span class="fdv">${val}</span><span class="fdc">${ic("right",15,2.2)}</span></button>${open?`<div class="fded">${ed}</div>`:""}</div>`;
+ const catE=`<div class="chips fdchips">${CATS.map(x=>`<button type="button" class="chip ${i.cat===x.id?"on":""}" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`;
+ const subE=`${subs.length?`<div class="chips fdchips">${subs.map(s=>`<button type="button" class="chip ${i.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="df-">${esc(s)}</button>`).join("")}</div>`:""}<div class="colin"><label class="sr" for="dSubNew">New folder</label><input class="field" id="dSubNew" placeholder="New folder in ${esc(c.name)}"><button type="button" class="btn sec sm" data-act="dsubnew">Add</button></div>`;
+ const collE=`${S.colls.length?`<div class="chips fdchips">${S.colls.map(n=>`<button type="button" class="chip ${cl.includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`:""}<div class="colin"><label class="sr" for="dCollNew">New collection</label><input class="field" id="dCollNew" placeholder="New collection name"><button type="button" class="btn sec sm" data-act="dcollnew">Add</button></div>`;
+ return `<section class="nsec filed"><h3>Where it's filed</h3><div class="fdbox">
+ ${row("Category",i.cat?`<span class="fddot" style="--c:${c.c}"></span>${esc(c.name)}`:none("Inbox, not sorted yet"),"cat",fdCat,catE)}
+ ${i.cat?row("Folder",i.sub?esc(i.sub):none("None"),"sub",dOpen.includes("sub"),subE):""}
+ ${row("Collections",cl.length?cl.map(esc).join(", "):none("None"),"coll",dOpen.includes("coll"),collE)}
+ </div></section>`}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+ const tg=t.closest("[data-fdtog]");if(tg){e.preventDefault();e.stopPropagation();const k=tg.dataset.fdtog;if(k==="cat")fdCat=!fdCat;else dOpen=dOpen.includes(k)?dOpen.filter(x=>x!==k):[...dOpen,k];refreshItem();if(k!=="cat"&&dOpen.includes(k)){const n=$(k==="sub"?"dSubNew":"dCollNew");}return}
+ if(t.closest(".filed [data-moveto]"))fdCat=false},true);
 
 load();tidyOldLinks();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
 </script>
