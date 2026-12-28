@@ -1793,14 +1793,14 @@ function vItemA(i){
  ${!i.cat?`<div class="dlong"><small>Give it a home</small><div class="chips" style="flex-wrap:wrap;margin-top:8px">${CATS.map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div></div>`:""}`;
  const edit=`<label class="flab" for="ttl">Title</label><input class="fin" id="ttl" value="${esc(i.title)}">
  <label class="flab" for="dplace">Place</label><input class="fin" id="dplace" value="${esc(i.place||"")}" placeholder="e.g. Darling St, Balmain">
- <div class="fdbox fdedit"><div class="fdt">Where it's filed</div><label class="flab" for="dcat">Category</label><select class="fin" id="dcat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
- ${i.cat?`<label class="flab">Folder</label>${subH("df-")}`:""}
- <label class="flab">Collections</label>${collH}</div>
  ${so?`<label class="flab">Status</label>${segH}`:""}
  ${(SF[i.cat]||[]).map(fl=>`<label class="flab" ${fl.t!=="s"?`for="df-${fl.k}"`:""}>${esc(fl.l)}</label>${fieldUI(fl,f[fl.k],"df-")}`).join("")}
  ${xKeys(f).map(k=>`<label class="flab" for="df-${esc(k)}">${esc(k.slice(2))}</label><input class="field" id="df-${esc(k)}" data-fk="${esc(k)}" value="${esc(f[k])}">`).join("")}
  <label class="flab">Other detail</label>${othH}
  <label class="flab" for="nts">Notes</label><textarea class="notes" id="nts" style="margin-top:0" placeholder="Who told you, what to order, when to go">${esc(i.notes)}</textarea>
+ <div class="fdbox fdedit"><div class="fdt">Where it's filed</div><label class="flab" for="dcat">Category</label><select class="fin" id="dcat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+ ${i.cat?`<label class="flab">Folder</label>${subH("df-")}`:""}
+ <label class="flab">Collections</label>${collH}</div>
 `;
  return `${hero}
  <div class="dcrumb"><span class="pill" style="background:color-mix(in srgb,${c.c} 16%,var(--surface));color:color-mix(in srgb,${c.c} 70%,var(--ink))">${esc(c.name)}${i.sub?" › "+esc(i.sub):""}</span><span class="note">Saved ${saved}</span></div>
@@ -2284,10 +2284,10 @@ function vItemN(i){
  </header>
  ${!i.cat?`<section class="nsec nsort"><h3>Where does this go?</h3><p class="nsub">Looks like ${esc(g.name)}.</p><div class="row2"><button class="btn pri sm" data-moveto="${g.id}">Sort it</button><button class="btn sec sm" data-act="bpick" aria-expanded="${bPick}">Move to</button></div>${bPick?`<div class="chips" style="flex-wrap:wrap;margin-top:12px">${CATS.filter(x=>x.id!==g.id).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`:""}</section>`:""}
  ${rows.length?`<section class="nsec"><h3>About</h3><div class="nrows">${rows.join("")}</div>${facts.length>4?`<button class="bshow" data-act="bfacts">${bFacts?"Show less":`Show ${facts.length-4} more`}</button>`:""}</section>`:""}
- ${filedN(i)}
  ${recipeH(i)}
  ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<section class="nsec"><h3>Notes</h3><p class="bnotes ntap" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
  ${(more.length||openH)?`<section class="nsec"><h3>Add details</h3>${openH}${more.length?`<div class="dchips">${(bMore?more:more.slice(0,3)).map(([a,l])=>`<button type="button" class="dchip" ${a}>${ic("plus",15,2)}${esc(l)}</button>`).join("")}${more.length>3?`<button type="button" class="dchip bmorec" data-act="bmore" aria-expanded="${bMore}">${bMore?"Show less":`${more.length-3} more`}${ic(bMore?"up":"down",15,2)}</button>`:""}</div>`:""}</section>`:""}
+ ${filedN(i)}
  ${postH(i)}
  
  <div class="bfoot">${primary}${editSec}<span class="sp"></span><span class="svd${Date.now()-savedAt<1800?" on":""}" id="svd" role="status" aria-live="polite" title="Changes save by themselves">${ic("check",14,2.6)}<span class="svt">Saved</span></span><button class="ib" data-act="share" aria-label="Share" title="Share">${ic("share",18,2)}</button><button class="ib" data-act="remind" aria-label="Remind me" title="Remind me">${ic("bell",18,2)}</button><button class="ib del" data-act="del" aria-label="Delete" title="Delete">${ic("trash",18,1.9)}</button></div>`;
