@@ -115,7 +115,7 @@ function rtAdd(d,opts){opts=opts||{};const link=rtClean(d.link);if(!link)return 
  const k=rtKind(link),by=d.by||rtByFromLink(link),cap=String(d.caption||"").trim().slice(0,2200);
  const picked=rtCatFrom(d.cat);
  const tag=v=>v?"#"+String(v).replace(/^@/,"").replace(/\s+/g,"").toLowerCase():"";
- const r=rtSort([cap,d.title,d.note,by,tag(by),d.coll,tag(d.coll),link.replace(/https?:\/\/[^/]+/,"").replace(/[\/_-]+/g," ")].join(" "));
+ const r=rtSort([cap,d.title,d.desc,d.note,by,tag(by),d.coll,tag(d.coll),link.replace(/https?:\/\/[^/]+/,"").replace(/[\/_-]+/g," ")].join(" "));
  const cat=picked||r.cat||null;
  const it={id:"sh"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
   title:rtTitle(cap,k,by,d.title),cat,sub:"",notes:String(d.note||"").slice(0,500),place:"",
@@ -321,6 +321,29 @@ document.addEventListener("change",e=>{if(e.target&&e.target.id==="rtsFile"&&e.t
 const rtRender=render;
 render=function(k){rtRender(k);if(route.v==="share"&&!rtCode&&rtState!=="off"&&rtAppUrl()&&!/claude|usercontent|artifact/i.test(location.host)&&!rtShareOpening){rtShareOpening=true;rtOpen().then(()=>{rtShareOpening=false;if(route.v==="share")rtRender(k)})}};
 let rtShareOpening=false;
+
+/* ---- 8. Chrome extension ----
+   The extension runs rtExtSave() inside a Remember That tab, so saves go straight into this app.
+   Actions: save (default), check, move, bin, keep (keep both after a possible duplicate). */
+function rtExtCats(){return CATS.map(c=>({id:c.id,name:c.name,c:c.c}))}
+function rtExtInfo(it,status,extra){const c=it.cat?catById(it.cat):null;
+ return Object.assign({status,id:it.id,title:it.title,cat:it.cat||null,catName:c?c.name:"Inbox",created:it.created,
+  img:typeof it.img==="string"&&it.img.length<400000?it.img:null,cats:rtExtCats()},extra||{})}
+function rtExtSave(d){try{d=d||{};
+ if(d.action==="check"){const it=rtFind(d.link||"");return it?rtExtInfo(it,"dupe"):{status:"new",cats:rtExtCats()}}
+ const it0=d.id?S.items.find(i=>i.id===d.id):null;
+ if(d.action==="move"){if(!it0)return {status:"gone"};it0.cat=rtCatFrom(d.cat);save();render();return rtExtInfo(it0,"moved")}
+ if(d.action==="bin"){if(!it0)return {status:"gone"};it0.deleted=Date.now();save();render();return {status:"binned"}}
+ if(d.action==="keep"){if(!it0)return {status:"gone"};const o=d.other&&S.items.find(i=>i.id===d.other);
+  if(o&&typeof dupPair==="function"){S.dupOk=[...(S.dupOk||[]),dupPair(it0,o)];save()}return rtExtInfo(it0,"saved")}
+ const res=rtAdd({link:d.link,caption:d.caption,title:d.title,desc:d.desc,note:d.note,img:d.img,by:d.by},{from:"extension"});
+ if(!res)return {status:"bad"};
+ if(!res.isNew){if(res.changed){save();render()}return rtExtInfo(res.item,"dupe")}
+ save();render();
+ /* same name saved before under another link: ask, like the app's "Is this already saved?" pop-up */
+ const o=typeof dupOf==="function"?dupOf(res.item):null;
+ return rtExtInfo(res.item,"saved",o?{maybe:{id:o.id,title:o.title,catName:o.cat?catById(o.cat).name:"Inbox"}}:{})
+}catch(e){return {status:"error",msg:String(e&&e.message||e)}}}
 
 /* start */
 rtFromAddress();

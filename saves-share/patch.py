@@ -14,7 +14,14 @@ src, out = sys.argv[1], sys.argv[2]
 app = "--app" in sys.argv[3:]
 s = pathlib.Path(src).read_text(encoding="utf8")
 if 'id="rt-share"' in s:
-    sys.exit("already patched")
+    # already has the feature: just swap in the newest share.js
+    js = (here / "share.js").read_text(encoding="utf8")
+    i = s.index('<script id="rt-share">') + len('<script id="rt-share">')
+    j = s.index("</script>", i)
+    s = s[:i] + "\n" + js + "\n" + s[j:]
+    pathlib.Path(out).write_text(s, encoding="utf8")
+    print("updated share.js", len(s))
+    sys.exit(0)
 
 def rep(old, new):
     global s

@@ -1,0 +1,7 @@
+.rt-ext-save{position:absolute;top:10px;right:10px;z-index:20;display:flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:0;border-radius:17px;background:#C42D66;color:#fff;font:700 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);opacity:0;transition:opacity .15s}
+article:hover>.rt-ext-save,div[role=article]:hover>.rt-ext-save,.rt-ext-save:focus-visible,.rt-ext-save.done,.rt-ext-save:disabled{opacity:1}
+.rt-ext-save.done{background:#fff;color:#C42D66}
+.rt-ext-save:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (hover:none){.rt-ext-save{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rt-ext-save{transition:none}}
+#rt-ext-toast{position:fixed;z-index:2147483647;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#2a1820;border:1px solid #f1dde6;border-left:6px solid #C42D66;padding:12px 18px;font:600 15px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.18);max-width:min(440px,90vw)}
