@@ -15,6 +15,7 @@ function tidyTitle(t, site) {
   const parts = t.split(/\s+[|–—·•]\s+|\s+-\s+/);
   if (parts.length > 1 && parts[0].length >= 4) t = parts[0];
   if (site && t.toLowerCase() === site.toLowerCase() && parts[1]) t = parts.slice(0, 2).join(" ");
+  if (site && /^(home|home page|homepage|welcome|index)$/i.test(t)) t = site;
   return t.slice(0, 120);
 }
 
