@@ -6,5 +6,7 @@
     "directory": "./",
     "not_found_handling": "single-page-application"
   },
-  "preview_urls": true
+  "preview_urls": true,
+  // Preview builds for branches other than main need this block, even when empty
+  "previews": {}
 }
