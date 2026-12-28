@@ -34,7 +34,8 @@ function tidyTitle(t, site) {
 }
 
 async function readMeta(target) {
-  const meta = { title: "", ogTitle: "", site: "", image: "", type: "", icon: "", touch: "" };
+  const meta = { title: "", ogTitle: "", site: "", image: "", type: "", icon: "", touch: "", alt: "", imgs: [], ld: "" };
+  let inLd = false;
   const res = await fetch(target, {
     redirect: "follow",
     headers: { "user-agent": "Mozilla/5.0 (compatible; RememberThatBot/1.0)", accept: "text/html" },
@@ -56,22 +57,50 @@ async function readMeta(target) {
         if (k === "og:title" && !meta.ogTitle) meta.ogTitle = v;
         else if (k === "og:site_name" && !meta.site) meta.site = v;
         else if (k === "og:type" && !meta.type) meta.type = v;
-        else if ((k === "og:image" || k === "og:image:secure_url" || k === "twitter:image") && !meta.image) meta.image = v;
+        else if (["og:image", "og:image:url", "og:image:secure_url"].includes(k) && !meta.image) meta.image = v;
+        else if (["twitter:image", "twitter:image:src"].includes(k) && !meta.alt) meta.alt = v;
+        else if ((e.getAttribute("itemprop") || "").toLowerCase() === "image" && !meta.alt) meta.alt = v;
       },
     })
     .on("link", {
       element(e) {
         const rel = (e.getAttribute("rel") || "").toLowerCase(), href = e.getAttribute("href") || "";
         if (!href) return;
-        if (rel.includes("apple-touch-icon") && !meta.touch) meta.touch = href;
+        if (rel === "image_src" && !meta.alt) meta.alt = href;
+        else if (rel.includes("apple-touch-icon") && !meta.touch) meta.touch = href;
         else if (/(^|\s)icon(\s|$)/.test(rel) && !meta.icon) meta.icon = href;
+      },
+    })
+    .on('script[type="application/ld+json"]', {
+      element(e) { inLd = true; e.onEndTag(() => { inLd = false; }); },
+      text(t) { if (inLd && meta.ld.length < 60000) meta.ld += t.text; },
+    })
+    .on("img", {
+      element(e) {
+        if (meta.imgs.length >= 12) return;
+        const set = e.getAttribute("srcset") || e.getAttribute("data-srcset") || "";
+        let src = e.getAttribute("data-src") || e.getAttribute("data-lazy-src") || e.getAttribute("src") || "";
+        if (set) { const big = set.split(",").map(x => x.trim().split(/\s+/)).sort((a, b) => (parseInt(b[1]) || 0) - (parseInt(a[1]) || 0))[0]; if (big && big[0]) src = big[0]; }
+        const w = parseInt(e.getAttribute("width") || "0", 10), h = parseInt(e.getAttribute("height") || "0", 10);
+        const hint = (src + " " + (e.getAttribute("class") || "") + " " + (e.getAttribute("alt") || "") + " " + (e.getAttribute("id") || "")).toLowerCase();
+        if (!src || /^data:/.test(src) || /\.svg(\?|$)/.test(src) || /logo|icon|sprite|pixel|spacer|avatar|gravatar|badge|emoji|flag|arrow|loader|placeholder|blank|1x1|tracking/.test(hint)) return;
+        if ((w && w < 200) || (h && h < 120)) return;
+        meta.imgs.push(src);
       },
     })
     .transform(res)
     .text();
   const abs = v => { try { if (!v) return ""; const u = new URL(decode(v), res.url); return u.protocol === "https:" ? u.toString() : ""; } catch (_) { return ""; } };
+  let ldImg = "";
+  try {
+    const find = o => { if (!o || ldImg) return; if (Array.isArray(o)) return o.forEach(find); if (typeof o !== "object") return;
+      const im = o.image || o.photo || o.primaryImageOfPage; if (im) { const v = typeof im === "string" ? im : Array.isArray(im) ? (typeof im[0] === "string" ? im[0] : im[0] && (im[0].url || im[0].contentUrl)) : (im.url || im.contentUrl); if (v) { ldImg = v; return; } }
+      if (o["@graph"]) find(o["@graph"]); };
+    meta.ld.split(/<\/script>/i).forEach(chunk => { try { find(JSON.parse(chunk)); } catch (_) {} });
+  } catch (_) {}
+  const photo = [meta.image, meta.alt, ldImg, ...meta.imgs].map(abs).find(Boolean) || "";
   const site = decode(meta.site).replace(/\s+/g, " ").trim().slice(0, 60);
-  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: abs(meta.image), icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
+  return { title: tidyTitle(meta.ogTitle || meta.title, site), site, image: photo, icon: abs(meta.touch || meta.icon), type: meta.type.toLowerCase().slice(0, 20) };
 }
 
 export default {
