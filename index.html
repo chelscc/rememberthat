@@ -1319,6 +1319,64 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 .fdt{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:8px 0 2px}
 .fdedit .flab{margin-top:12px}
 @media (max-width:560px){.fdh{grid-template-columns:92px minmax(0,1fr) auto}}
+
+/* ===== Item panel D (28 Dec) ===== */
+.nsec h3{font-size:12px!important;font-weight:800!important;letter-spacing:.09em!important;text-transform:uppercase;color:var(--muted2)!important;margin:0 0 8px!important}
+.nsec{margin-top:26px}
+.nsec h3.hx{display:flex;align-items:center;justify-content:space-between}
+.nsec h3.hx .lnk{text-transform:none;letter-spacing:0;font-size:13.5px;font-weight:700;color:var(--accent-ink);padding:4px 6px;border-radius:6px}
+.nsec h3.hx .lnk:hover{background:var(--soft)}
+.dtop{display:flex;align-items:flex-start;gap:12px}.dtopl{flex:1;min-width:0}
+.dmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dstars{display:inline-flex;gap:2px}.dstars button{padding:0;width:22px;height:22px;display:grid;place-items:center}
+.dstw{position:relative;flex:none;margin-top:4px}
+.dstat{height:32px;padding:0 10px;border-radius:8px;background:var(--tint);color:var(--accent-ink);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dstat.none{background:var(--soft);color:var(--muted)}
+.dstm{position:absolute;right:0;top:38px;z-index:6;min-width:170px;padding:6px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.dstm button{display:flex;width:100%;height:36px;align-items:center;padding:0 10px;border-radius:8px;font-weight:600;font-size:14px;text-align:left}
+.dstm button:hover{background:var(--soft)}.dstm button.on{background:var(--tint);color:var(--accent-ink)}
+.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+.dtile{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;text-align:left;display:block;color:var(--ink);text-decoration:none;background:var(--surface)}
+.dtile.wide{grid-column:1/-1}
+.dtile small{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;font-weight:600}
+.dtile b{display:block;margin-top:4px;font-size:15px;font-weight:700;overflow-wrap:anywhere;line-height:1.35}
+.dtile b a{color:var(--accent-ink)}
+.dtile.act b{color:var(--accent-ink)}.dtile.act:hover{background:var(--soft)}
+.dacts{display:flex;gap:8px;margin-top:12px}.dacts .btn{flex:1;justify-content:center}
+.dcallout{background:var(--soft);border-radius:12px;padding:14px 16px;border-left:3px solid var(--accent)}
+.dfbox{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.dfr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dfr .k{width:92px;color:var(--muted);font-size:13.5px;flex:none}
+.dpill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 10px;border-radius:8px;background:var(--soft);font-weight:700;font-size:14px}
+.dpill .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.dnone{color:var(--muted2);font-size:14px}
+/* edit */
+.dedit{padding-top:18px}
+.dcard{border:1px solid var(--line);border-radius:14px;padding:4px 16px 16px;margin-top:14px}
+.dcard h3{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2);margin:14px 0 4px}
+.dcard .num{width:18px;height:18px;border-radius:5px;font-size:11px;letter-spacing:0;background:var(--soft);color:var(--muted);display:grid;place-items:center}
+.dcard.cnotes{background:var(--soft);border-color:transparent;border-left:3px solid var(--accent);border-radius:12px}
+.dcard.cnotes .num{background:var(--surface)}
+.dcard.cnotes .fin,.dcard.cnotes .field,.dcard.cnotes .chip{background:var(--surface)}
+.dfl{display:flex;align-items:center;gap:6px;color:color-mix(in srgb,var(--ink) 78%,var(--muted));font-weight:600;font-size:13.5px;margin:14px 0 6px}
+.dfrom{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:700}
+.cnotes .dfrom{background:var(--surface)}
+.dtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dedit textarea.fin{height:auto;min-height:96px;padding:11px 13px;line-height:1.5;resize:vertical}
+.dchipsw{flex-wrap:wrap}
+.dedit .colin{margin-top:10px}
+@media (max-width:560px){.dtwo{grid-template-columns:1fr}.dtiles{grid-template-columns:1fr}}
+
+/* Quick edit */
+.qe{grid-column:1/-1;margin:8px 0 4px 56px;padding:12px;border-radius:12px;background:var(--soft);border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:8px}
+.qe .fin{height:44px;background:var(--surface)}
+.qe textarea.fin{height:auto;min-height:64px;padding:10px 12px;line-height:1.45;resize:vertical}
+.qef{display:flex;align-items:center;gap:8px}.qeh{color:var(--muted2);font-size:12.5px}
+.ghostq{height:34px;padding:0 10px;border-radius:8px;color:var(--accent-ink);font-weight:700;font-size:13.5px;background:none}
+.ghostq:hover{background:var(--surface)}
+.qeon{background:var(--soft)!important}
+.ntitle{cursor:text}
+.qetitle{font-size:24px;font-weight:800;height:48px;width:100%}
+@media (max-width:560px){.qe{margin-left:0}.qeh{display:none}}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1428,6 +1486,7 @@ const CATS=[
  {id:"health",name:"Health",icon:"heart",c:"#1f8a7a"},
  {id:"lifeadmin",name:"Life admin",icon:"clipboard-list",c:"#6f95c9"},
  {id:"subscriptions",name:"Subscriptions",icon:"repeat",c:"#ef8a80"}];
+const COLLS_ON=false; /* Collections hidden for now (28 Dec): on the decide-later list */
 const INBOX={id:null,name:"Inbox",icon:"inbox",c:"#b98aa0"};
 const catOf=i=>CATS.find(c=>c.id===(i&&i.cat!==undefined?i.cat:i))||INBOX;
 const catById=id=>CATS.find(c=>c.id===id)||INBOX;
@@ -1751,7 +1810,7 @@ function vBin(){
 }
 
 /* ---------- item page (drawer) ---------- */
-let dEdit=false,dOpen=[];fdCat=false;
+let dEdit=false,dOpen=[];fdCat=false;stMenu=false;dCatMore=false;
 function vItem(i){if(AB==="b"&&!dEdit){$("drawer").classList.add("bd");$("drawer").classList.toggle("nd",LV==="b");return LV==="b"?vItemN(i):vItemB(i)}$("drawer").classList.remove("bd");return vItemA(i)}
 function vItemA(i){
  const c=catOf(i),st=ST[i.cat],nx=nextOf(i),f=i.f||{};
@@ -1764,7 +1823,7 @@ function vItemA(i){
  if(f.rel)facts.push(["They are",esc(f.rel)]);
  (SF[i.cat]||[]).forEach(fl=>{if(f[fl.k]&&!["price","who","for","rel","often","renew","date","md","year"].includes(fl.k))facts.push([fl.l,esc(f[fl.k])])});
  xKeys(f).forEach(k=>facts.push([esc(k.slice(2)),esc(f[k])]));
- if((i.coll||[]).length)facts.push([i.coll.length>1?"Collections":"Collection",i.coll.map(esc).join(", ")]);
+ if(COLLS_ON&&(i.coll||[]).length)facts.push([i.coll.length>1?"Collections":"Collection",i.coll.map(esc).join(", ")]);
  if(i.link)facts.push(["Link",esc(i.link)]);
  const saved=new Date(i.created).toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"});
  const rate=!["birthdays","lifeadmin","subscriptions"].includes(i.cat)&&i.cat;
@@ -1782,7 +1841,7 @@ function vItemA(i){
  const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"plus","Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,"plus",fl.l]),
   
   ...(!dOpen.includes("other")?[[`data-dfield="other"`,"plus","Other"]]:[]),
-  ...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"heart","Collection"]]:[]),
+  ...(COLLS_ON&&!dOpen.includes("coll")?[[`data-dfield="coll"`,"heart","Collection"]]:[]),
   ...(!i.img?[[`data-act="pupload"`,"image","Cover"]]:[])];
  const moreH=more.length?`<div class="dmore"><div class="flab">Add more details</div><div class="dchips">${more.map(([a,icn,l])=>`<button type="button" class="dchip" ${a}>${ic(icn,15,2)}${esc(l)}</button>`).join("")}</div></div>`:"";
  const view=`${facts.length?`<div class="frow">${facts.map(([k,v])=>`<span class="fx"><small>${k}</small>${v}</span>`).join("")}</div>`:""}
@@ -1800,16 +1859,18 @@ function vItemA(i){
  <label class="flab" for="nts">Notes</label><textarea class="notes" id="nts" style="margin-top:0" placeholder="Who told you, what to order, when to go">${esc(i.notes)}</textarea>
  <div class="fdbox fdedit"><div class="fdt">Where it's filed</div><label class="flab" for="dcat">Category</label><select class="fin" id="dcat"><option value="">Inbox (unsorted)</option>${[...CATS].sort((x,y)=>x.name.localeCompare(y.name)).map(x=>`<option value="${x.id}" ${i.cat===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
  ${i.cat?`<label class="flab">Folder</label>${subH("df-")}`:""}
- <label class="flab">Collections</label>${collH}</div>
+ ${COLLS_ON?`<label class="flab">Collections</label>${collH}`:""}</div>
 `;
- return `${hero}
+ return dEdit?`${hero}
+ ${editD(i)}
+ <div class="dfoot"><button class="btn sec" data-act="dedit">Done</button><span class="sp"></span><span class="svd on" role="status">${ic("check",14,2.6)}<span class="svt">Saved</span></span></div>`:`${hero}
  <div class="dcrumb"><span class="pill" style="background:color-mix(in srgb,${c.c} 16%,var(--surface));color:color-mix(in srgb,${c.c} 70%,var(--ink))">${esc(c.name)}${i.sub?" › "+esc(i.sub):""}</span><span class="note">Saved ${saved}</span></div>
  <h2 class="dtitle">${esc(i.title)}</h2>
  ${socialOf(i)?`<div class="social">${ic("image",16,2)}<span>From ${socialOf(i)}. The post's caption comes across into Notes, and a still from its video or photos becomes the cover.</span></div>`:""}
  ${rate?`<div class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${(i.rating||0)>=n?"on":""}" data-rate="${n}" style="--k:${n}" aria-label="${n} star${n>1?"s":""}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${I.star}</svg></button>`).join("")}</div>`:""}
  ${i.place?`<div class="kv">${ic("map-pin",17,2)}${esc(i.place)}</div>`:""}
  ${dEdit?"":`<button class="ghostb" data-act="remind">${ic("bell",16,2)}Remind me</button>`}
- ${dEdit?edit:view}
+ ${dEdit?editD(i):view}
  <div class="dirbox" id="dirBox"><p class="note">Open in which app?</p><div class="acts2"><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${qp}">Google Maps</a><a class="btn sec" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${qp}">Apple Maps</a></div></div>
  <div class="dfoot">${dEdit?`<button class="btn pri" data-act="dedit">${ic("check",18,2.2)}Done</button>`:`${i.link?`<a class="btn sec" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}Open</a>`:""}${i.place?`<button class="btn sec" data-act="dir">${ic("nav",17,2)}Directions</button>`:""}<button class="btn sec" data-act="share">${ic("share",17,2)}Share</button><button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`}<span class="sp"></span><button class="ib ddel" data-act="del" aria-label="Delete" title="Delete">${ic("trash",19,1.9)}</button></div>`;
 }
@@ -1849,7 +1910,7 @@ function vItemB(i){
  if(f.price)facts.push(["Price",esc(f.price)+(f.often?" · "+esc(f.often):"")]);
  (SF[i.cat]||[]).forEach(fl=>{if(f[fl.k]&&!["price","often","renew","date","md","year","status"].includes(fl.k))facts.push([fl.l,esc(f[fl.k])])});
  xKeys(f).forEach(k=>facts.push([esc(k.slice(2)),esc(f[k])]));
- if((i.coll||[]).length)facts.push([i.coll.length>1?"Collections":"Collection",i.coll.map(esc).join(", ")]);
+ if(COLLS_ON&&(i.coll||[]).length)facts.push([i.coll.length>1?"Collections":"Collection",i.coll.map(esc).join(", ")]);
  if(i.link)facts.push(["Link",esc(i.link)]);
  const shown=bFacts?facts:facts.slice(0,4);
  const whenTxt=nx?(i.cat==="birthdays"?`Birthday ${nice(nx.d)}${ageOf(i)?` · turns ${ageOf(i)}`:""}`:i.cat==="subscriptions"?`Renews ${nice(nx.d)}`:`Due ${nice(nx.d)}`)+` · ${inDays(nx.days)}`:"";
@@ -1857,7 +1918,7 @@ function vItemB(i){
  const SFi=SF[i.cat]||[];
  const xrow=(lab,inner)=>`<div class="xrow"><div class="flab">${lab}</div>${inner}</div>`;
  const openH=dOpen.map(k=>{const fl=SFi.find(x=>x.k===k);if(fl)return xrow(esc(fl.l),fieldUI(fl,f[k],"df-"));if(k==="sub")return xrow("Folder",`<div class="chips" style="flex-wrap:wrap">${subsFor(i.cat).map(s=>`<button type="button" class="chip ${i.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="df-">${esc(s)}</button>`).join("")}</div>`);if(k==="coll")return xrow("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`);if(k==="other")return xrow("Other detail",`<div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Colour"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`);return ""}).join("");
- const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
+ const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(COLLS_ON&&!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
  const primary=i.link?`<a class="btn pri" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}Open</a>`:i.place?`<button class="btn pri" data-act="dir">${ic("nav",17,2)}Directions</button>`:`<button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`;
  const editSec=(i.link||i.place)?`<button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button>`:"";
  return `<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
@@ -1919,8 +1980,8 @@ function vSheet(){
  ${so&&sd.open.includes("status")?row("Status",fieldUI(S_("status","Status",so.join("|")),sd.f.status,"sf-")):""}
  ${c&&sd.open.includes("sub")?row("Folder",`<div class="chips" style="flex-wrap:wrap">${subsFor(c.id).map(s=>`<button type="button" class="chip ${sd.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="sf-">${esc(s)}</button>`).join("")}</div><div class="colin"><label class="sr" for="sSubNew">New folder</label><input class="field" id="sSubNew" placeholder="New folder name"><button type="button" class="btn sec sm" data-act="ssubnew">Add</button></div>`):""}
  ${sd.open.includes("other")?row("Other detail",`<div class="othf"><label class="sr" for="sOL">Label</label><input class="field" id="sOL" placeholder="Label, e.g. Colour"><label class="sr" for="sOV">Details</label><input class="field" id="sOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="soth">Add</button></div>`):""}
- ${sd.open.includes("coll")||sd.coll.length?row("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${sd.coll.includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="sf-">${esc(n)}</button>`).join("")}</div><div class="colin"><label class="sr" for="sCollNew">New collection</label><input class="field" id="sCollNew" placeholder="New collection name"><button type="button" class="btn sec sm" data-act="scollnew">Add</button></div>`):""}
- ${(()=>{const ch=[...F.filter(fl=>!sd.open.includes(fl.k)&&!sd.f[fl.k]).map(fl=>[`data-sfield="${fl.k}"`,"plus",fl.l]),...(so&&!sd.open.includes("status")?[[`data-sfield="status"`,"plus","Status"]]:[]),...(c&&!sd.open.includes("sub")?[[`data-sfield="sub"`,"folder","Folder"]]:[]),...(!sd.open.includes("other")?[[`data-sfield="other"`,"plus","Other"]]:[]),...(!sd.open.includes("coll")&&!sd.coll.length?[[`data-sfield="coll"`,"heart","Collection"]]:[]),...(sd.img?[]:[[`data-act="sphoto"`,"image","Cover"]])];return ch.length?`<div class="flab" style="margin-top:16px">Add more details</div><div class="dchips">${ch.map(([a,icn,l])=>`<button type="button" class="dchip" ${a}>${ic(icn,15,2)}${esc(l)}</button>`).join("")}</div>`:""})()}
+ ${COLLS_ON&&(sd.open.includes("coll")||sd.coll.length)?row("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${sd.coll.includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="sf-">${esc(n)}</button>`).join("")}</div><div class="colin"><label class="sr" for="sCollNew">New collection</label><input class="field" id="sCollNew" placeholder="New collection name"><button type="button" class="btn sec sm" data-act="scollnew">Add</button></div>`):""}
+ ${(()=>{const ch=[...F.filter(fl=>!sd.open.includes(fl.k)&&!sd.f[fl.k]).map(fl=>[`data-sfield="${fl.k}"`,"plus",fl.l]),...(so&&!sd.open.includes("status")?[[`data-sfield="status"`,"plus","Status"]]:[]),...(c&&!sd.open.includes("sub")?[[`data-sfield="sub"`,"folder","Folder"]]:[]),...(!sd.open.includes("other")?[[`data-sfield="other"`,"plus","Other"]]:[]),...(COLLS_ON&&!sd.open.includes("coll")&&!sd.coll.length?[[`data-sfield="coll"`,"heart","Collection"]]:[]),...(sd.img?[]:[[`data-act="sphoto"`,"image","Cover"]])];return ch.length?`<div class="flab" style="margin-top:16px">Add more details</div><div class="dchips">${ch.map(([a,icn,l])=>`<button type="button" class="dchip" ${a}>${ic(icn,15,2)}${esc(l)}</button>`).join("")}</div>`:""})()}
  <label class="sr" for="sN">Notes</label><textarea class="field" id="sN" style="margin-top:14px" placeholder="Notes (optional)">${esc(sd.notes)}</textarea>
  <div class="sfoot">${c?`<button class="btn sec" data-act="saveLater">${ic("inbox",17)}Sort later</button>`:""}<button class="btn pri" data-act="saveSheet">${ic("check",17,2.2)}${c?`Save to ${esc(c.name)}`:"Save to Inbox"}</button></div>`;
 }
@@ -2001,7 +2062,7 @@ function back(){route=hist.pop()||{v:"home"};swap(()=>{render();scrollTop()})}
 function scrollTop(){try{(framed?$("app"):window).scrollTo({top:0})}catch(e){}}
 
 /* overlays */
-function openItem(id){const i=byId(id);if(!i)return;openId=id;openedAt=Date.now();bCap=false;vPlay=false;vPause=false;RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,6);try{localStorage.setItem("rt-sv2-laws-recent",JSON.stringify(RECENT))}catch(e){}dEdit=false;dOpen=[];fdCat=false;bFacts=false;bMore=false;bPick=false;closeSheet(true);$("drawer").innerHTML=vItem(i);setOrigin($("drawer"));$("drawer").classList.add("on");post([]);$("drawer").scrollTop=0;$("scrim").classList.add("on");setTimeout(()=>{const b=$("drawer").querySelector(".backp");b&&b.focus({preventScroll:true})},50)}
+function openItem(id){const i=byId(id);if(!i)return;openId=id;openedAt=Date.now();bCap=false;vPlay=false;vPause=false;RECENT=[id,...RECENT.filter(x=>x!==id)].slice(0,6);try{localStorage.setItem("rt-sv2-laws-recent",JSON.stringify(RECENT))}catch(e){}dEdit=false;dOpen=[];fdCat=false;stMenu=false;dCatMore=false;bFacts=false;bMore=false;bPick=false;closeSheet(true);$("drawer").innerHTML=vItem(i);setOrigin($("drawer"));$("drawer").classList.add("on");post([]);$("drawer").scrollTop=0;$("scrim").classList.add("on");setTimeout(()=>{const b=$("drawer").querySelector(".backp");b&&b.focus({preventScroll:true})},50)}
 function refreshItem(){if(!openId)return;const i=byId(openId);if(i){const sp=segSnap();$("drawer").innerHTML=vItem(i);post(sp)}}
 function closeItem(){dirPopHide();openId=null;$("drawer").classList.remove("on")}
 function openSheet(text,cat){sheetCat=cat||null;sd={f:{},open:[],place:"",link:"",img:null,change:false,title:text||"",notes:"",sub:"",coll:[]};defStat();closeItem();$("sheet").innerHTML=vSheet();$("sheet").classList.add("on");$("scrim").classList.add("on");setTimeout(()=>{const t=$("sT");t&&t.focus({preventScroll:true})},80)}
@@ -2277,20 +2338,21 @@ function vItemN(i){
  return `<div class="dhero ${i.img?"img":""}${isVid?" vid":""}${isVid&&vPlay?" playing"+(vPause?" paused":""):""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" style="object-position:${posOf(i)}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button>${isVid?`<button type="button" class="vplay" data-act="vplay" aria-label="${vPlay?(vPause?"Play video":"Pause video"):"Play video"}">${vPlay&&!vPause?`<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>`:`<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>`}</button>${vPlay?`<div class="vbar"><i></i></div><span class="vnote">Preview: the real reel plays here</span>`:""}`:""}${i.post&&i.img?`<span class="hsrc">${ic("image",14,2)}${i.post.kind==="video"?"Still from the video":"Photo from the post"}</span>`:""}<button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
  <div class="pmenu card" id="pmenu" role="menu"><button type="button" role="menuitem" data-act="pupload">${ic("upload",17)}Upload</button><button type="button" role="menuitem" data-act="ppaste">${ic("clipboard",17)}Paste photo</button><button type="button" role="menuitem" data-act="pfind">${ic("image",17)}Website photos</button>${i.img?`<button type="button" role="menuitem" data-act="pmove">${ic("move",17)}Move photo</button><button type="button" role="menuitem" class="rm" data-act="prm">${ic("trash",17)}Remove photo</button>`:""}</div>
  <header class="nhead">
-  <p class="neye" style="--c:${c.c}"><span class="bdot"></span>${esc(i.cat?c.name:"Inbox")}${i.sub?` <span aria-hidden="true">›</span> ${esc(i.sub)}`:""}</p>
+  <div class="dtop"><div class="dtopl"><p class="neye" style="--c:${c.c}"><span class="bdot"></span>${esc(i.cat?c.name:"Inbox")}${i.sub?` · ${esc(i.sub)}`:""}</p>
   <h2 class="ntitle">${esc(i.title)}</h2>
-  <p class="nmeta">Saved ${saved}${socialOf(i)?` · From ${socialOf(i)}`:""}</p>
+  <p class="nmeta dmeta">${rate?`<span class="stars dstars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${(i.rating||0)>=n?"on":""}" data-rate="${n}" style="--k:${n}" aria-label="${n} star${n>1?"s":""}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${I.star}</svg></button>`).join("")}</span>`:""}<span>Saved ${saved}${socialOf(i)?` · From ${socialOf(i)}`:""}</span></p></div>
+  ${o?`<div class="dstw"><button type="button" class="dstat${cur==="None"?" none":""}" data-act="stmenu" aria-haspopup="menu" aria-expanded="${stMenu}">${cur!=="None"?ic("check",14,2.6):""}${esc(cur==="None"?"Set status":cur)}${ic("down",13,2.4)}</button>${stMenu?`<div class="dstm card" role="menu">${[...o,"None"].map(x=>`<button type="button" role="menuitem" class="${cur===x?"on":""}" data-stat="${esc(x)}">${esc(x==="None"?"No status":x)}</button>`).join("")}</div>`:""}</div>`:""}</div>
   ${whenTxt?`<p class="nwhen ${nx.days<=7?"soon":""}">${ic("clock",16,2.2)}<b>${whenTxt}</b><span>${inDays(nx.days)}</span></p>`:""}
  </header>
  ${!i.cat?`<section class="nsec nsort"><h3>Where does this go?</h3><p class="nsub">Looks like ${esc(g.name)}.</p><div class="row2"><button class="btn pri sm" data-moveto="${g.id}">Sort it</button><button class="btn sec sm" data-act="bpick" aria-expanded="${bPick}">Move to</button></div>${bPick?`<div class="chips" style="flex-wrap:wrap;margin-top:12px">${CATS.filter(x=>x.id!==g.id).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`:""}</section>`:""}
- ${rows.length?`<section class="nsec"><h3>About</h3><div class="nrows">${rows.join("")}</div>${facts.length>4?`<button class="bshow" data-act="bfacts">${bFacts?"Show less":`Show ${facts.length-4} more`}</button>`:""}</section>`:""}
+ ${tilesD(i,facts)}
  ${recipeH(i)}
- ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<section class="nsec"><h3>Notes</h3><p class="bnotes ntap" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
+ ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<section class="nsec"><h3>Notes</h3><p class="bnotes ntap dcallout" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
  ${(more.length||openH)?`<section class="nsec"><h3>Add details</h3>${openH}${more.length?`<div class="dchips">${(bMore?more:more.slice(0,3)).map(([a,l])=>`<button type="button" class="dchip" ${a}>${ic("plus",15,2)}${esc(l)}</button>`).join("")}${more.length>3?`<button type="button" class="dchip bmorec" data-act="bmore" aria-expanded="${bMore}">${bMore?"Show less":`${more.length-3} more`}${ic(bMore?"up":"down",15,2)}</button>`:""}</div>`:""}</section>`:""}
- ${filedN(i)}
+ ${filedD(i)}
  ${postH(i)}
  
- <div class="bfoot">${primary}${editSec}<span class="sp"></span><span class="svd${Date.now()-savedAt<1800?" on":""}" id="svd" role="status" aria-live="polite" title="Changes save by themselves">${ic("check",14,2.6)}<span class="svt">Saved</span></span><button class="ib" data-act="share" aria-label="Share" title="Share">${ic("share",18,2)}</button><button class="ib" data-act="remind" aria-label="Remind me" title="Remind me">${ic("bell",18,2)}</button><button class="ib del" data-act="del" aria-label="Delete" title="Delete">${ic("trash",18,1.9)}</button></div>`;
+ <div class="bfoot"><button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button><span class="sp"></span><span class="svd${Date.now()-savedAt<1800?" on":""}" id="svd" role="status" aria-live="polite" title="Changes save by themselves">${ic("check",14,2.6)}<span class="svt">Saved</span></span><button class="ib" data-act="share" aria-label="Share" title="Share">${ic("share",18,2)}</button><button class="ib" data-act="remind" aria-label="Remind me" title="Remind me">${ic("bell",18,2)}</button><button class="ib del" data-act="del" aria-label="Delete" title="Delete">${ic("trash",18,1.9)}</button></div>`;
 }
 
 document.addEventListener("submit",e=>{e.preventDefault()});
@@ -2472,11 +2534,98 @@ function filedN(i){const c=catOf(i),subs=i.cat?subsFor(i.cat):[],cl=i.coll||[];
  return `<section class="nsec filed"><h3>Where it's filed</h3><div class="fdbox">
  ${row("Category",i.cat?`<span class="fddot" style="--c:${c.c}"></span>${esc(c.name)}`:none("Inbox, not sorted yet"),"cat",fdCat,catE)}
  ${i.cat?row("Folder",i.sub?esc(i.sub):none("None"),"sub",dOpen.includes("sub"),subE):""}
- ${row("Collections",cl.length?cl.map(esc).join(", "):none("None"),"coll",dOpen.includes("coll"),collE)}
+ ${!COLLS_ON?"":row("Collections",cl.length?cl.map(esc).join(", "):none("None"), "coll",dOpen.includes("coll"),collE)}
  </div></section>`}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
  const tg=t.closest("[data-fdtog]");if(tg){e.preventDefault();e.stopPropagation();const k=tg.dataset.fdtog;if(k==="cat")fdCat=!fdCat;else dOpen=dOpen.includes(k)?dOpen.filter(x=>x!==k):[...dOpen,k];refreshItem();if(k!=="cat"&&dOpen.includes(k)){const n=$(k==="sub"?"dSubNew":"dCollNew");}return}
  if(t.closest(".filed [data-moveto]"))fdCat=false},true);
+
+/* ---------- Item panel D (28 Dec): summary first, quiet headings ---------- */
+var stMenu=false,dCatMore=false;
+function tilesD(i,facts){const f=i.f||{},ph=f["x:Phone"],hr=f["x:Hours"];
+ const rest=facts.filter(([k])=>!["Phone","Hours","Link"].includes(k));
+ const tel=ph?String(ph).replace(/[^\d+]/g,""):"";
+ const t=[];
+ if(i.place)t.push(`<button type="button" class="dtile wide act" data-act="dir" aria-haspopup="menu" aria-expanded="false"><small>${ic("map-pin",14,2)}Place</small><b>${esc(i.place)}</b></button>`);
+ if(hr)t.push(`<div class="dtile"><small>${ic("clock",14,2)}Hours</small><b>${esc(hr)}</b></div>`);
+ if(ph)t.push(`<a class="dtile act" href="tel:${esc(tel)}"><small>${ic("phone",14,2)}Phone</small><b>${esc(ph)}</b></a>`);
+ rest.forEach(([k,v])=>t.push(`<div class="dtile"><small>${k}</small><b>${v}</b></div>`));
+ const web=i.link?`<a class="btn ${i.place?"sec":"pri"}" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",16,2)}${socialOf(i)?"Open "+socialOf(i):"Website"}</a>`:"";
+ const dir=i.place?`<button class="btn pri" data-act="dir">${ic("nav",16,2)}Directions</button>`:"";
+ return `${t.length?`<div class="dtiles${t.length%2===0&&!i.place?" even":""}">${t.join("")}</div>`:""}${dir||web?`<div class="dacts">${dir}${web}</div>`:""}`}
+function filedD(i){if(!i.cat)return "";const c=catOf(i);
+ return `<section class="nsec dfiled"><h3 class="hx">Where it's filed<button type="button" class="lnk" data-act="dedit">Change</button></h3><div class="dfbox">
+ <div class="dfr"><span class="k">Category</span><span class="dpill"><span class="dot" style="--c:${c.c}"></span>${esc(c.name)}</span></div>
+ <div class="dfr"><span class="k">Folder</span>${i.sub?`<span class="dpill">${esc(i.sub)}</span>`:`<span class="dnone">None</span>`}</div>
+ ${COLLS_ON&&(i.coll||[]).length?`<div class="dfr"><span class="k">Collections</span>${i.coll.map(n=>`<span class="dpill">${esc(n)}</span>`).join("")}</div>`:""}</div></section>`}
+function editD(i){const c=catOf(i),f=i.f||{},so=statOpts(i.cat),cur=curStat(i);
+ const fromW=i.link&&(i.mv4||i.autoT)?`<span class="dfrom">From website</span>`:"";
+ const segH=so?`<div class="seg dseg ${so.length>1?"three":""}" role="group" aria-label="Status">${[...so,"None"].map(o=>`<button class="${cur===o?"on":""}" data-stat="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:"";
+ const SFi=(SF[i.cat]||[]).filter(fl=>!(i.cat==="recipes"&&["ingredients","steps"].includes(fl.k))||true);
+ const xk=xKeys(f).filter(k=>k!=="x:Phone"&&k!=="x:Hours");
+ const top=[i.cat,...guess3(i)].filter((v,k,a)=>v&&a.indexOf(v)===k).slice(0,3);
+ const catList=dCatMore?CATS.map(x=>x.id):top;
+ const catChip=id=>{const x=catById(id);return `<button type="button" class="chip ${i.cat===id?"on":""}" data-moveto="${id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`};
+ const card=(n,title,body,cls)=>`<section class="dcard${cls?" "+cls:""}"><h3><span class="num">${n}</span>${title}</h3>${body}</section>`;
+ return `<div class="dedit">
+ <h2 class="ntitle" style="font-size:22px">Edit ${esc(i.title)}</h2><p class="nmeta">Changes save as you type</p>
+ ${card(1,"Basics",`<label class="dfl" for="ttl">Name</label><input class="fin" id="ttl" value="${esc(i.title)}">
+  <label class="dfl" for="dlink">Link</label><input class="fin" id="dlink" value="${esc(i.link||"")}" placeholder="Paste a link">
+  ${so?`<label class="dfl">Status</label>${segH}`:""}`)}
+ ${card(2,"Where it is",`<label class="dfl" for="dplace">Place${i.place?fromW:""}</label><input class="fin" id="dplace" value="${esc(i.place||"")}" placeholder="e.g. Darling St, Balmain">
+  <div class="dtwo"><div><label class="dfl" for="df-x:Phone">Phone${f["x:Phone"]?fromW:""}</label><input class="fin" id="df-x:Phone" data-fk="x:Phone" value="${esc(f["x:Phone"]||"")}"></div><div><label class="dfl" for="df-x:Hours">Hours${f["x:Hours"]?fromW:""}</label><input class="fin" id="df-x:Hours" data-fk="x:Hours" value="${esc(f["x:Hours"]||"")}"></div></div>`)}
+ ${card(3,"Notes and details",`<label class="dfl" for="nts">Notes</label><textarea class="notes fin" id="nts" placeholder="Who told you, what to order, when to go">${esc(i.notes)}</textarea>
+  ${SFi.map(fl=>`<label class="dfl" ${fl.t!=="s"?`for="df-${fl.k}"`:""}>${esc(fl.l)}</label>${fieldUI(fl,f[fl.k],"df-")}`).join("")}
+  ${xk.map(k=>`<label class="dfl" for="df-${esc(k)}">${esc(k.slice(2))}</label><input class="fin" id="df-${esc(k)}" data-fk="${esc(k)}" value="${esc(f[k])}">`).join("")}
+  <label class="dfl">Add another detail</label><div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Price"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`,"cnotes")}
+ ${card(4,"Where it's filed",`<label class="dfl">Category</label><div class="chips dchipsw">${catList.map(catChip).join("")}<button type="button" class="chip" data-act="dcatmore">${dCatMore?"Fewer":"More"}</button></div>
+  ${i.cat?`<label class="dfl">Folder</label><div class="chips dchipsw">${subsFor(i.cat).map(x=>`<button type="button" class="chip ${i.sub===x?"on":""}" data-subpick="${esc(x)}" data-pre="df-">${esc(x)}</button>`).join("")}</div><div class="colin"><label class="sr" for="dSubNew">New folder</label><input class="field" id="dSubNew" placeholder="New folder in ${esc(c.name)}"><button type="button" class="btn sec sm" data-act="dsubnew">Add</button></div>`:""}
+  ${COLLS_ON?`<label class="dfl">Collections</label><div class="chips dchipsw">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`:""}`)}
+ </div>`}
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
+ const sm=t.closest('[data-act="stmenu"]');if(sm){e.preventDefault();e.stopPropagation();stMenu=!stMenu;refreshItem();return}
+ if(t.closest('[data-act="dcatmore"]')){e.preventDefault();e.stopPropagation();dCatMore=!dCatMore;refreshItem();return}
+ if(stMenu&&!t.closest(".dstw")){stMenu=false;setTimeout(()=>{if(openId)refreshItem()},0)}
+ if(t.closest(".dstm [data-stat]"))stMenu=false},true);
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="dlink"&&openId){const i=byId(openId);const v=t.value.trim();i.link=v?cleanUrl(/^https?:\/\//i.test(v)?v:"https://"+v).replace(/^https?:\/\//i,""):"";save();render()}});
+
+/* Quick edit (28 Dec): double-click any saved item in a list to rename it and add notes in place.
+   One click still opens it (after a short pause, so a double-click can win). */
+var qe=null;const QE_HOVER=()=>{try{return matchMedia("(hover:hover)").matches}catch(_){return true}};
+function qeRow(el){return el.closest(".ibr,.row,.card,.icard,.scard,.shc,li")||el}
+function qeHTML(i){return `<div class="qe" data-qe="${i.id}" role="group" aria-label="Quick edit">
+ <label class="sr" for="qeT">Name</label><input class="fin qet" id="qeT" value="${esc(i.title)}" placeholder="Name">
+ <label class="sr" for="qeN">Notes</label><textarea class="fin qen" id="qeN" rows="2" placeholder="Add a note">${esc(i.notes||"")}</textarea>
+ <div class="qef"><span class="qeh">Enter to save · Esc to cancel</span><span class="sp"></span><button type="button" class="btn ghostq" data-qe-full="${i.id}">All details</button><button type="button" class="btn pri sm" data-qe-save="1">Save</button></div></div>`}
+function qeDraw(){const ae=document.activeElement&&document.activeElement.id;document.querySelectorAll(".qe").forEach(x=>x.remove());if(!qe)return;const i=byId(qe.id);const v=$("view");if(!i||!v){qe=null;return}
+ const a=v.querySelector(`[data-open="${qe.id}"]`);if(!a){return}const row=qeRow(a);row.classList.add("qeon");
+ const box=document.createElement("div");box.innerHTML=qeHTML(i);const el=box.firstElementChild;
+ if(row.classList.contains("ibr"))row.appendChild(el);else row.insertAdjacentElement("afterend",el);
+ const t=$("qeT");if(qe.t!=null)t.value=qe.t;const n=$("qeN");if(qe.n!=null)n.value=qe.n;
+ if(ae==="qeT"||ae==="qeN"){const f=$(ae);f&&f.focus()}}
+function qeOpen(id){if(qe&&qe.id!==id)qeSave(false);qe={id};render();const t=$("qeT");if(t){t.focus();t.select()}}
+function qeSave(redraw=true){if(!qe)return;const i=byId(qe.id),t=$("qeT"),n=$("qeN");
+ if(i&&t){const nt=t.value.trim();if(nt&&nt!==i.title){i.title=nt;i.autoT=0}if(n)i.notes=n.value.replace(/\s+$/,"");save()}
+ qe=null;document.querySelectorAll(".qeon").forEach(x=>x.classList.remove("qeon"));if(redraw){render();toast("Saved")}}
+function qeCancel(){qe=null;document.querySelectorAll(".qeon").forEach(x=>x.classList.remove("qeon"));render()}
+render=(f=>function(){const out=f.apply(this,arguments);if(qe){const t=$("qeT"),n=$("qeN");if(t)qe.t=t.value;if(n)qe.n=n.value;qeDraw()}return out})(render);
+let qeTimer=null,qeGo=false;
+document.addEventListener("click",e=>{const t=e.target;if(!t.closest||qeGo)return;
+ if(t.closest(".qe")){const sv=t.closest("[data-qe-save]");if(sv){e.preventDefault();e.stopPropagation();qeSave()}const fu=t.closest("[data-qe-full]");if(fu){e.preventDefault();e.stopPropagation();const id=fu.dataset.qeFull;qeSave(false);render();openItem(id)}else e.stopPropagation();return}
+ if(qe&&!t.closest(".qe")){qeSave(false);document.querySelectorAll(".qe").forEach(x=>x.remove());setTimeout(()=>render(),0)}
+ const a=t.closest("#view [data-open]");if(!a||!QE_HOVER())return;
+ e.preventDefault();e.stopPropagation();clearTimeout(qeTimer);
+ if(e.detail>=2)return;
+ qeTimer=setTimeout(()=>{qeGo=true;try{a.isConnected&&a.click()}finally{qeGo=false}},230)},true);
+document.addEventListener("dblclick",e=>{const t=e.target;if(!t.closest)return;const a=t.closest("#view [data-open]");if(!a)return;e.preventDefault();clearTimeout(qeTimer);qeOpen(a.dataset.open)});
+document.addEventListener("keydown",e=>{if(!qe||!e.target.closest||!e.target.closest(".qe"))return;
+ if(e.key==="Escape"){e.preventDefault();e.stopPropagation();qeCancel()}
+ else if(e.key==="Enter"&&(e.target.id==="qeT"||e.metaKey||e.ctrlKey)){e.preventDefault();e.stopPropagation();qeSave()}},true);
+/* in the panel: double-click the name to rename it there */
+document.addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.closest("#drawer .ntitle");if(!h||!openId||dEdit)return;e.preventDefault();const i=byId(openId);
+ h.innerHTML=`<input class="fin qetitle" id="qeP" value="${esc(i.title)}" aria-label="Name">`;const n=$("qeP");n.focus();n.select();
+ const done=keep=>{if(keep){const v=n.value.trim();if(v){i.title=v;i.autoT=0;save()}}refreshItem();render()};
+ n.addEventListener("keydown",k=>{if(k.key==="Enter"){k.preventDefault();done(true)}else if(k.key==="Escape"){k.preventDefault();k.stopPropagation();done(false)}});n.addEventListener("blur",()=>done(true),{once:true})});
 
 load();tidyOldLinks();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
 </script>
