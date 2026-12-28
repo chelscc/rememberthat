@@ -1377,6 +1377,19 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 .ntitle{cursor:text}
 .qetitle{font-size:24px;font-weight:800;height:48px;width:100%}
 @media (max-width:560px){.qe{margin-left:0}.qeh{display:none}}
+
+/* go-live: sort suggestion, quick edit labels, sync card */
+.sgrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sgl{font-size:13px;font-weight:700;color:var(--muted)}
+.sgrow .btn{margin-left:auto}
+.sgo{margin:14px 0 8px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.dhint{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:13.5px;color:var(--ink)}
+.cnotes .dhint{background:var(--surface)}
+.qe{gap:6px!important;padding:14px!important}
+.qeh1{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2)}
+.qel{font-size:13.5px;font-weight:600;color:color-mix(in srgb,var(--ink) 78%,var(--muted));margin-top:4px}
+.qef{margin-top:6px}
+.sycard{padding:16px;margin-top:10px}.sycard b{display:block;font-size:15.5px}.sycard .note{margin:4px 0 12px}.sycard .warn{color:var(--accent-ink);margin:10px 0 0}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1533,7 +1546,8 @@ function seed(){
  ].map((s,k)=>({id:"s"+k,cat:null,sub:"",notes:"",place:"",link:"",f:{},done:false,rating:0,deleted:null,...s,created:now-(s.age||0)*DAY}));
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){S=null}
- if(!S||!Array.isArray(S.items))S={items:seed(),accent:"rose",theme:"auto",showUp:true,showCats:true};
+ if(S&&Array.isArray(S.items)&&!S.cleared1){S.items=S.items.filter(i=>!/^s(\d+|fb)$/.test(String(i.id)));S.cleared1=1;S.postDemo=1}
+ if(!S||!Array.isArray(S.items))S={items:[],cleared1:1,postDemo:1,accent:"rose",theme:"auto",showUp:true,showCats:true};
  if(!Array.isArray(S.colls))S.colls=["Weekend eats","Gift ideas","Summer holiday"];
  if(!S.postDemo){S.postDemo=1;const sd=seed(),L=sd.find(x=>/Chicken laksa/.test(x.title)),lk=S.items.find(x=>/Chicken laksa/.test(x.title||""));if(lk&&L){lk.link=L.link;lk.post=L.post;lk.aiFill=L.aiFill;if(!lk.img)lk.img=L.img;lk.f=Object.assign({},L.f,lk.f||{});if(/Ingredients are in the caption/.test(lk.notes||""))lk.notes=L.notes}if(!S.items.some(x=>x.id==="sfb"))S.items.push(sd.find(x=>x.id==="sfb"))}}
 const capH=t=>esc(t).replace(/#(\w+)/g,'<span class="tag">#$1</span>').replace(/\n/g,"<br>");
@@ -1774,8 +1788,8 @@ function vMe(){
  const bin=S.items.filter(i=>i.deleted).length;
  return `<div class="rise meset">
  <h1 class="ptitle">Me</h1>
- <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px;margin-top:10px"><span class="av" style="width:52px;height:52px;font-size:20px">C</span><span style="flex:1"><b style="display:block;font-size:17px">Chels</b><span class="note">${live().length} things remembered</span></span><span class="pill ok">${ic("cloud",14,2)}Synced</span></div>
- <p class="note" style="margin:8px 4px 0">This is a preview. Changes stay on this page and never reach your real app.</p>
+ <div class="card" style="display:flex;align-items:center;gap:14px;padding:16px;margin-top:10px"><span class="av" style="width:52px;height:52px;font-size:20px">C</span><span style="flex:1"><b style="display:block;font-size:17px">Chels</b><span class="note">${live().length} things remembered</span></span>${syncPill()}</div>
+ ${syncCard()}
  <div class="lab">Look</div>
  <div class="card set">
   <div class="li"><span class="tile" style="--c:var(--accent)">${ic("palette")}</span><span class="rt"><b>Style</b><small>${S.style==="clean"?"Clean: simple, neutral and calm":"Sorbet: soft colour and playful touches"}</small></span></div>
@@ -2021,7 +2035,7 @@ function vSide(){const ib=inbox().length,v=route.v;
  return `<div class="brand"><span class="logo">${LOGO}</span><span class="wm">Remember That</span></div>
  ${nb('data-go="home"',"home","Home",v==="home")}${nb('data-go="search"',"search","Search",v==="search")}${nb('data-go="inbox"',"inbox","Inbox",v==="inbox",ib?`<span class="n b">${ib}</span>`:"")}${nb('data-go="map"',"map","Map",v==="map")}
  ${sbList(v)}
- <div class="foot">${nb('data-go="bin"',"trash","Bin",v==="bin")}${nb('data-go="me"',"user","Me",v==="me")}<span class="sync">${ic("cloud",14,2)}Synced on all your devices</span></div>`;}
+ <div class="foot">${nb('data-go="bin"',"trash","Bin",v==="bin")}${nb('data-go="me"',"user","Me",v==="me")}<span class="sync">${ic("cloud",14,2)}${syncWord()}</span></div>`;}
 function vTabs(){const ib=inbox().length,v=route.v;const t=(id,label,icon,extra="")=>`<button class="tab ${v===id||(id==="home"&&v==="cat")||(id==="me"&&v==="bin")?"on":""}" data-go="${id}" ${v===id?'aria-current="page"':""}>${ic(icon,24,1.7)}${label}${extra}</button>`;
  return t("home","Home","home")+t("search","Search","search")+`<button class="fab" data-act="add" aria-label="Save something">${ic("plus",28,2.4)}</button>`+t("inbox","Inbox","inbox",ib?`<span class="badge">${ib}</span>`:"")+t("me","Me","user");}
 
@@ -2344,7 +2358,9 @@ function vItemN(i){
   ${o?`<div class="dstw"><button type="button" class="dstat${cur==="None"?" none":""}" data-act="stmenu" aria-haspopup="menu" aria-expanded="${stMenu}">${cur!=="None"?ic("check",14,2.6):""}${esc(cur==="None"?"Set status":cur)}${ic("down",13,2.4)}</button>${stMenu?`<div class="dstm card" role="menu">${[...o,"None"].map(x=>`<button type="button" role="menuitem" class="${cur===x?"on":""}" data-stat="${esc(x)}">${esc(x==="None"?"No status":x)}</button>`).join("")}</div>`:""}</div>`:""}</div>
   ${whenTxt?`<p class="nwhen ${nx.days<=7?"soon":""}">${ic("clock",16,2.2)}<b>${whenTxt}</b><span>${inDays(nx.days)}</span></p>`:""}
  </header>
- ${!i.cat?`<section class="nsec nsort"><h3>Where does this go?</h3><p class="nsub">Looks like ${esc(g.name)}.</p><div class="row2"><button class="btn pri sm" data-moveto="${g.id}">Sort it</button><button class="btn sec sm" data-act="bpick" aria-expanded="${bPick}">Move to</button></div>${bPick?`<div class="chips" style="flex-wrap:wrap;margin-top:12px">${CATS.filter(x=>x.id!==g.id).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`:""}</section>`:""}
+ ${!i.cat?`<section class="nsec nsort"><h3>Where should this go?</h3>
+ <div class="sgrow"><span class="sgl">Suggested</span><span class="dpill"><span class="dot" style="--c:${g.c}"></span>${esc(g.name)}</span><button class="btn pri sm" data-moveto="${g.id}">Put in ${esc(g.name)}</button></div>
+ <p class="sgo">Or put it somewhere else:</p><div class="chips dchipsw">${(bPick?CATS.filter(x=>x.id!==g.id):guess3(i).filter(x=>x!==g.id).concat(["places","ideas","lifeadmin"]).filter((v,k,a)=>v!==g.id&&a.indexOf(v)===k).slice(0,4).map(catById)).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}<button class="chip" data-act="bpick">${bPick?"Fewer":"All folders"}</button></div></section>`:""}
  ${tilesD(i,facts)}
  ${recipeH(i)}
  ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<section class="nsec"><h3>Notes</h3><p class="bnotes ntap dcallout" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
@@ -2578,7 +2594,7 @@ function editD(i){const c=catOf(i),f=i.f||{},so=statOpts(i.cat),cur=curStat(i);
   ${SFi.map(fl=>`<label class="dfl" ${fl.t!=="s"?`for="df-${fl.k}"`:""}>${esc(fl.l)}</label>${fieldUI(fl,f[fl.k],"df-")}`).join("")}
   ${xk.map(k=>`<label class="dfl" for="df-${esc(k)}">${esc(k.slice(2))}</label><input class="fin" id="df-${esc(k)}" data-fk="${esc(k)}" value="${esc(f[k])}">`).join("")}
   <label class="dfl">Add another detail</label><div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Price"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`,"cnotes")}
- ${card(4,"Where it's filed",`<label class="dfl">Category</label><div class="chips dchipsw">${catList.map(catChip).join("")}<button type="button" class="chip" data-act="dcatmore">${dCatMore?"Fewer":"More"}</button></div>
+ ${card(4,"Where it's filed",`${!i.cat?`<p class="dhint">Not sorted yet. Suggested: <b>${esc(catById(guess(i)).name)}</b>. Tap it to put it there, or pick another.</p>`:""}<label class="dfl">Category</label><div class="chips dchipsw">${catList.map(catChip).join("")}<button type="button" class="chip" data-act="dcatmore">${dCatMore?"Fewer":"More"}</button></div>
   ${i.cat?`<label class="dfl">Folder</label><div class="chips dchipsw">${subsFor(i.cat).map(x=>`<button type="button" class="chip ${i.sub===x?"on":""}" data-subpick="${esc(x)}" data-pre="df-">${esc(x)}</button>`).join("")}</div><div class="colin"><label class="sr" for="dSubNew">New folder</label><input class="field" id="dSubNew" placeholder="New folder in ${esc(c.name)}"><button type="button" class="btn sec sm" data-act="dsubnew">Add</button></div>`:""}
   ${COLLS_ON?`<label class="dfl">Collections</label><div class="chips dchipsw">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`:""}`)}
  </div>`}
@@ -2594,9 +2610,10 @@ document.addEventListener("change",e=>{const t=e.target;if(t&&t.id==="dlink"&&op
 var qe=null;const QE_HOVER=()=>{try{return matchMedia("(hover:hover)").matches}catch(_){return true}};
 function qeRow(el){return el.closest(".ibr,.row,.card,.icard,.scard,.shc,li")||el}
 function qeHTML(i){return `<div class="qe" data-qe="${i.id}" role="group" aria-label="Quick edit">
- <label class="sr" for="qeT">Name</label><input class="fin qet" id="qeT" value="${esc(i.title)}" placeholder="Name">
- <label class="sr" for="qeN">Notes</label><textarea class="fin qen" id="qeN" rows="2" placeholder="Add a note">${esc(i.notes||"")}</textarea>
- <div class="qef"><span class="qeh">Enter to save · Esc to cancel</span><span class="sp"></span><button type="button" class="btn ghostq" data-qe-full="${i.id}">All details</button><button type="button" class="btn pri sm" data-qe-save="1">Save</button></div></div>`}
+ <div class="qeh1">Quick edit</div>
+ <label class="qel" for="qeT">Name</label><input class="fin qet" id="qeT" value="${esc(i.title)}" placeholder="Give it a name">
+ <label class="qel" for="qeN">Note</label><textarea class="fin qen" id="qeN" rows="2" placeholder="Add a note (optional)">${esc(i.notes||"")}</textarea>
+ <div class="qef"><button type="button" class="btn pri sm" data-qe-save="1">Save</button><button type="button" class="btn sec sm" data-qe-cancel="1">Cancel</button><span class="sp"></span><button type="button" class="btn ghostq" data-qe-full="${i.id}">More details</button></div></div>`}
 function qeDraw(){const ae=document.activeElement&&document.activeElement.id;document.querySelectorAll(".qe").forEach(x=>x.remove());if(!qe)return;const i=byId(qe.id);const v=$("view");if(!i||!v){qe=null;return}
  const a=v.querySelector(`[data-open="${qe.id}"]`);if(!a){return}const row=qeRow(a);row.classList.add("qeon");
  const box=document.createElement("div");box.innerHTML=qeHTML(i);const el=box.firstElementChild;
@@ -2611,7 +2628,7 @@ function qeCancel(){qe=null;document.querySelectorAll(".qeon").forEach(x=>x.clas
 render=(f=>function(){const out=f.apply(this,arguments);if(qe){const t=$("qeT"),n=$("qeN");if(t)qe.t=t.value;if(n)qe.n=n.value;qeDraw()}return out})(render);
 let qeTimer=null,qeGo=false;
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest||qeGo)return;
- if(t.closest(".qe")){const sv=t.closest("[data-qe-save]");if(sv){e.preventDefault();e.stopPropagation();qeSave()}const fu=t.closest("[data-qe-full]");if(fu){e.preventDefault();e.stopPropagation();const id=fu.dataset.qeFull;qeSave(false);render();openItem(id)}else e.stopPropagation();return}
+ if(t.closest(".qe")){if(t.closest("[data-qe-cancel]")){e.preventDefault();e.stopPropagation();qeCancel();return}const sv=t.closest("[data-qe-save]");if(sv){e.preventDefault();e.stopPropagation();qeSave()}const fu=t.closest("[data-qe-full]");if(fu){e.preventDefault();e.stopPropagation();const id=fu.dataset.qeFull;qeSave(false);render();openItem(id)}else e.stopPropagation();return}
  if(qe&&!t.closest(".qe")){qeSave(false);document.querySelectorAll(".qe").forEach(x=>x.remove());setTimeout(()=>render(),0)}
  const a=t.closest("#view [data-open]");if(!a||!QE_HOVER())return;
  e.preventDefault();e.stopPropagation();clearTimeout(qeTimer);
@@ -2626,6 +2643,44 @@ document.addEventListener("dblclick",e=>{const h=e.target.closest&&e.target.clos
  h.innerHTML=`<input class="fin qetitle" id="qeP" value="${esc(i.title)}" aria-label="Name">`;const n=$("qeP");n.focus();n.select();
  const done=keep=>{if(keep){const v=n.value.trim();if(v){i.title=v;i.autoT=0;save()}}refreshItem();render()};
  n.addEventListener("keydown",k=>{if(k.key==="Enter"){k.preventDefault();done(true)}else if(k.key==="Escape"){k.preventDefault();k.stopPropagation();done(false)}});n.addEventListener("blur",()=>done(true),{once:true})});
+
+/* ---------- Sync (28 Dec): every device with the same private code shares the same saves ----------
+   The code is the share-inbox key (rt-share-key). The server keeps only a scrambled copy of it. */
+const SY={rev:0,busy:false,again:false,t:null,state:"idle",sig:{},last:0,applying:false};
+const syOK=()=>typeof rtRpc==="function"&&typeof rtKey==="function";
+const syU=i=>i.u||i.created||0;
+function sySig(i){const c={...i};delete c.u;return JSON.stringify(c)}
+function syStamp(){const now=Date.now(),seen={};(S.items||[]).forEach(i=>{const g=sySig(i);seen[i.id]=1;if(SY.sig[i.id]!==g){if(SY.sig[i.id]!==undefined||!i.u)i.u=SY.sig[i.id]!==undefined?now:(i.u||i.created||now);SY.sig[i.id]=g}});Object.keys(SY.sig).forEach(k=>{if(!seen[k]){delete SY.sig[k];S.gone=S.gone||[];if(!S.gone.includes(k))S.gone.push(k)}})}
+function syMerge(d){if(!d||!Array.isArray(d.items))return false;let ch=false;S.gone=S.gone||[];(d.gone||[]).forEach(k=>{if(!S.gone.includes(k))S.gone.push(k)});
+ const before=S.items.length;S.items=S.items.filter(i=>!S.gone.includes(i.id));if(S.items.length!==before)ch=true;const m=new Map(S.items.map(i=>[i.id,i]));
+ d.items.forEach(r=>{if(S.gone.includes(r.id))return;const l=m.get(r.id);if(!l||syU(r)>syU(l)){m.set(r.id,r);ch=true}});
+ if(ch)S.items=[...m.values()].sort((a,b)=>(b.created||0)-(a.created||0));
+ (d.cats||[]).forEach(c=>{S.cats=S.cats||[];if(c&&c.id&&!S.cats.some(x=>x.id===c.id)){S.cats.push(c);if(!CATS.some(x=>x.id===c.id))CATS.push(c);ch=true}});
+ if(Array.isArray(d.subs)){S.subs=S.subs||{};}
+ return ch}
+async function syNow(){if(!syOK())return;const k=rtKey(true);if(SY.busy){SY.again=true;return}SY.busy=true;
+ try{for(let n=0;n<3;n++){const g=await rtRpc("sync_get",{p_key:k});SY.state="ok";
+   if(g&&g.data){SY.applying=true;const ch=syMerge(g.data);if(ch){saveRaw();render();if(openId)refreshItem()}SY.applying=false}
+   SY.rev=g&&g.rev||0;syStamp();
+   const r=await rtRpc("sync_put",{p_key:k,p_data:{items:S.items,cats:S.cats||[],gone:(S.gone||[]).slice(-2000)},p_rev:SY.rev});
+   if(r&&r.ok){SY.rev=r.rev;SY.last=Date.now();break}}
+ }catch(e){SY.state=(e.status===404||e.code==="PGRST202")?"off":"err"}finally{SY.busy=false;const n=$("rtSyncW");if(n)n.textContent=syncWord();if(SY.again){SY.again=false;syNow()}}}
+function sySoon(){clearTimeout(SY.t);SY.t=setTimeout(syNow,1800)}
+var saveRaw=save;save=function(){syStamp();const r=saveRaw.apply(this,arguments);if(!SY.applying)sySoon();return r};
+function syncWord(){return SY.state==="ok"?"Synced on your devices":SY.state==="off"?"On this device only":SY.state==="err"?"Offline, will sync later":"Syncing…"}
+function syncPill(){return `<span class="pill ${SY.state==="ok"?"ok":""}">${ic("cloud",14,2)}<span id="rtSyncW">${syncWord()}</span></span>`}
+function syLink(){return location.origin+location.pathname+"#join="+rtKey(true)}
+function syncCard(){return `<div class="card sycard"><b>Use Remember That on your phone</b><p class="note">Open this link on your iPhone, and it shows the same saves as here. Keep it private: anyone with it can see your saves.</p><div class="row2"><button class="btn pri sm" data-act="sycopy">${ic("clipboard",15,2)}Copy phone link</button></div>${SY.state==="off"?`<p class="note warn">Syncing starts once the database script is added (step 2 of your set up page).</p>`:""}</div>`}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest('[data-act="sycopy"]');if(!b)return;e.preventDefault();e.stopPropagation();
+ const l=syLink();try{await navigator.clipboard.writeText(l);toast("Phone link copied. Paste it into Notes or Messages to open on your iPhone")}catch(_){prompt("Copy this link:",l)}},true);
+(function syJoin(){const m=/^#join=(rk_[0-9a-f]{40,200})$/.exec(location.hash||"");if(!m)return;
+ const cur=(()=>{try{return localStorage.getItem("rt-share-key")}catch(_){return null}})();
+ if(cur!==m[1]){try{localStorage.setItem("rt-share-key",m[1])}catch(_){}}
+ try{history.replaceState(null,"",location.pathname)}catch(_){}
+ setTimeout(()=>toast("This device now shares your saves"),900)})();
+setTimeout(()=>{syStamp();syNow()},600);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syNow()});
+setInterval(()=>{if(!document.hidden)syNow()},60000);
 
 load();tidyOldLinks();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
 </script>
