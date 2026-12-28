@@ -43,6 +43,7 @@ async function readMeta(target) {
     signal: AbortSignal.timeout(6000),
   });
   const type = res.headers.get("content-type") || "";
+  if ([401, 403, 429, 451].includes(res.status)) return { blocked: true };
   if (!res.ok || !type.includes("text/html")) return null;
   let inTitle = false;
   await new HTMLRewriter()
@@ -143,6 +144,7 @@ export default {
       if (!/^https?:$/.test(target.protocol) || target.hostname === url.hostname) return json({ error: "bad url" }, 400);
       try {
         const m = await readMeta(target.toString());
+        if (m && m.blocked) return json({ error: "blocked" }, 404);
         return m ? json(m) : json({ error: "no page" }, 404);
       } catch (_) {
         return json({ error: "could not read" }, 502);

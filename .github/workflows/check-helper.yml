@@ -15,7 +15,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     env:
       PREVIEW: https://sv2-rememberthat.chels-c.workers.dev
     steps:

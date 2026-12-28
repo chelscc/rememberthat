@@ -2306,13 +2306,13 @@ render=(f=>function(){const a=document.activeElement&&document.activeElement.id=
 let pf=null;const pfCache={};
 async function pfLoad(i){const cu=cleanUrl("https://"+i.link);if(pfCache[cu])return pfCache[cu];
  if(!/^https?:$/.test(location.protocol)||/claude|claudeusercontent/.test(location.hostname))return {pics:[],off:true};
- try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch("/api/meta?v=5&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok)return {pics:[],err:true};const m=await r.json();
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);const r=await fetch("/api/meta?v=5&url="+encodeURIComponent(cu),{signal:ac.signal});clearTimeout(to);if(!r.ok){let b={};try{b=await r.json()}catch(_){}return {pics:[],err:b.error!=="blocked",blocked:b.error==="blocked"}}const m=await r.json();
   const pics=[...new Set([...(m.images||[]),m.image].filter(u=>u&&/^https:\/\//.test(u)))];return pfCache[cu]={pics}}catch(_){return {pics:[],err:true}}}
 function pfRender(){const el=$("pfs");if(!el||!pf)return;const i=byId(pf.id);if(!i){pfClose();return}
  const dom=i.link?hostOf(i.link):"";let body;
  if(!i.link)body=`<p class="pfmsg">Photos come from the item's website. This one doesn't have a link yet, so you can upload or paste your own.</p>`;
  else if(pf.state==="load")body=`<div class="pfgrid">${[0,1,2,3].map(n=>`<span class="pfpic pfsk" style="--k:${n}"></span>`).join("")}</div><p class="pfmsg">Looking at ${esc(dom)}…</p>`;
- else if(!pf.pics.length)body=`<p class="pfmsg">${pf.off?"Website photos work in the app on your preview link, not on this page.":pf.err?`I couldn't reach ${esc(dom)} just now. You can try again later, or upload or paste your own.`:`${esc(dom)} doesn't share any photos I can use. You can upload or paste your own.`}</p>`;
+ else if(!pf.pics.length)body=`<p class="pfmsg">${pf.off?"Website photos work in the app on your preview link, not on this page.":pf.blocked?`${esc(dom)} doesn't let apps look at its page, so you can upload or paste your own.`:pf.err?`I couldn't reach ${esc(dom)} just now. You can try again later, or upload or paste your own.`:`${esc(dom)} doesn't share any photos I can use. You can upload or paste your own.`}</p>`;
  else body=`<div class="pfgrid">${pf.pics.map((u,n)=>`<button type="button" class="pfpic${i.img===u?" cur":""}" data-pfpick="${n}" style="--k:${n}" aria-label="Use photo ${n+1} as the cover"><img referrerpolicy="no-referrer" src="${esc(u)}" alt="" loading="lazy"><span class="pfok">${ic("check",16,2.6)}</span></button>`).join("")}</div>`;
  el.innerHTML=`<div class="pfcard" role="dialog" aria-modal="true" aria-labelledby="pfH">
  <div class="pfhd"><div><h2 id="pfH">Photos from the website</h2>${dom?`<p class="pfsub">${esc(dom)}</p>`:""}</div><button class="ib" data-pfclose="1" aria-label="Close">${ic("x",18,2)}</button></div>
@@ -2323,7 +2323,7 @@ function pfOpen(){const i=byId(openId);if(!i)return;const m=$("pmenu");m&&m.clas
  let el=$("pfs");if(!el){el=document.createElement("div");el.id="pfs";el.className="pfs";document.body.appendChild(el)}
  pf={id:i.id,pics:[],state:i.link?"load":"done",back:document.activeElement};
  pfRender();void el.offsetWidth;el.classList.add("on");
- if(i.link)pfLoad(i).then(r=>{if(!pf||pf.id!==i.id)return;pf.pics=r.pics;pf.err=r.err;pf.off=r.off;pf.state="done";pfRender();const b=el.querySelector(".pfpic");b&&b.focus({preventScroll:true})});
+ if(i.link)pfLoad(i).then(r=>{if(!pf||pf.id!==i.id)return;pf.pics=r.pics;pf.err=r.err;pf.off=r.off;pf.blocked=r.blocked;pf.state="done";pfRender();const b=el.querySelector(".pfpic");b&&b.focus({preventScroll:true})});
  setTimeout(()=>{const b=el.querySelector("[data-pfclose]");b&&!el.querySelector(".pfpic:not(.pfsk)")&&b.focus()},60)}
 function pfClose(){const el=$("pfs");if(el)el.classList.remove("on");const b=pf&&pf.back;pf=null;b&&b.focus&&b.focus()}
 document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;
