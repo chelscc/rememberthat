@@ -1273,6 +1273,10 @@ html:not(.wide)[data-flat][data-lay=l4] .rise>.htop{border-radius:18px!important
 .duptag{position:absolute;left:8px;top:8px;height:22px;padding:0 8px;border-radius:6px;background:rgba(255,255,255,.92);color:var(--ink);font-size:11.5px;font-weight:700;display:inline-flex;align-items:center}
 .dupf{display:flex;justify-content:flex-end;margin-top:16px}
 @media (max-width:520px){.dupg{grid-template-columns:1fr}.dupimg{height:90px}}
+
+.dnotesw .dnotes{width:100%;min-height:84px;resize:vertical;margin:6px 0 8px;font:inherit;line-height:1.5}
+.dnotesw .btn{margin-left:auto;display:flex}
+.ntap{cursor:text;border-radius:8px}.ntap:hover{background:var(--soft)}
 /* Save from Instagram and Facebook: uses the app's own tokens, flat style */
 .rts .lab{display:flex;align-items:center;gap:6px}
 .rts-card{padding:16px 18px;border:1px solid var(--line2);box-shadow:none}
@@ -1732,7 +1736,7 @@ function vItemA(i){
  const collH=`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div><div class="colin"><label class="sr" for="dCollNew">New collection</label><input class="field" id="dCollNew" placeholder="New collection name"><button type="button" class="btn sec sm" data-act="dcollnew">Add</button></div>`;
  const othH=`<div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Colour"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`;
  const openH=dOpen.map(k=>{const fl=SFi.find(x=>x.k===k);if(fl)return xrow(esc(fl.l),fieldUI(fl,f[k],"df-"));if(k==="sub")return xrow("Folder",subH("df-"));if(k==="coll")return xrow("Collections",collH);if(k==="other")return xrow("Other detail",othH);return ""}).join("");
- const more=[...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,"plus",fl.l]),
+ const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"plus","Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,"plus",fl.l]),
   
   ...(!dOpen.includes("other")?[[`data-dfield="other"`,"plus","Other"]]:[]),
   ...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"heart","Collection"]]:[]),
@@ -1740,7 +1744,7 @@ function vItemA(i){
  const moreH=more.length?`<div class="dmore"><div class="flab">Add more details</div><div class="dchips">${more.map(([a,icn,l])=>`<button type="button" class="dchip" ${a}>${ic(icn,15,2)}${esc(l)}</button>`).join("")}</div></div>`:"";
  const view=`${facts.length?`<div class="frow">${facts.map(([k,v])=>`<span class="fx"><small>${k}</small>${v}</span>`).join("")}</div>`:""}
  ${so?segH:""}
- ${i.notes?`<div class="dlong"><small>Notes</small><p>${esc(i.notes)}</p></div>`:""}
+ ${dOpen.includes("notes")?notesEd(i):i.notes?`<div class="dlong"><small>Notes</small><p class="ntap" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p></div>`:""}
  ${openH}
  ${moreH}
  ${!i.cat?`<div class="dlong"><small>Give it a home</small><div class="chips" style="flex-wrap:wrap;margin-top:8px">${CATS.map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div></div>`:""}`;
@@ -1809,7 +1813,7 @@ function vItemB(i){
  const SFi=SF[i.cat]||[];
  const xrow=(lab,inner)=>`<div class="xrow"><div class="flab">${lab}</div>${inner}</div>`;
  const openH=dOpen.map(k=>{const fl=SFi.find(x=>x.k===k);if(fl)return xrow(esc(fl.l),fieldUI(fl,f[k],"df-"));if(k==="sub")return xrow("Folder",`<div class="chips" style="flex-wrap:wrap">${subsFor(i.cat).map(s=>`<button type="button" class="chip ${i.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="df-">${esc(s)}</button>`).join("")}</div>`);if(k==="coll")return xrow("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`);if(k==="other")return xrow("Other detail",`<div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Colour"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`);return ""}).join("");
- const more=[...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
+ const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
  const primary=i.link?`<a class="btn pri" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}Open</a>`:i.place?`<button class="btn pri" data-act="dir">${ic("nav",17,2)}Directions</button>`:`<button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`;
  const editSec=(i.link||i.place)?`<button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button>`:"";
  return `<div class="dhero ${i.img?"img":""}" style="--c:${c.c}">${i.img?`<img referrerpolicy="no-referrer" src="${i.img}" alt="">`:ic(c.icon,48,1.3)}<button class="ib dx" data-act="closeAll" aria-label="Close">${ic("x",18,2)}</button><button type="button" class="dfind" data-act="photo" aria-haspopup="true" aria-expanded="false">${ic("camera",16,2)}${i.img?"Change photo":"Add photo"}</button></div>
@@ -1821,7 +1825,7 @@ function vItemB(i){
  ${(o||rate)?`<div class="btake${LB()?" region":""}">${LB()?`<span class="bl">Your take${pin(12)}${pin(15)}</span>`:""}${o?`<div class="seg" role="group" aria-label="Status">${[...o,"None"].map(x=>`<button class="${cur===x?"on":""}" data-stat="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}${rate?`<div class="stars" role="group" aria-label="Your rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${(i.rating||0)>=n?"on":""}" data-rate="${n}" style="--k:${n}" aria-label="${n} star${n>1?"s":""}"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${I.star}</svg></button>`).join("")}</div>`:""}</div>`:""}
  ${!i.cat?`<div class="bhome"><p>This looks like ${esc(g.name)}.</p><div class="row2"><button class="btn pri sm" data-moveto="${g.id}">Sort it</button><button class="btn sec sm" data-act="bpick" aria-expanded="${bPick}">Move to</button></div>${bPick?`<div class="chips" style="flex-wrap:wrap;margin-top:12px">${CATS.filter(x=>x.id!==g.id).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`:""}</div>`:""}
  ${facts.length?`<div class="bsec"><span class="bl">Details</span><dl class="bfacts">${shown.map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>${facts.length>4?`<button class="bshow" data-act="bfacts">${bFacts?"Show less":`Show ${facts.length-4} more`}</button>`:""}</div>`:""}
- ${i.notes?`<div class="bsec"><span class="bl">Notes</span><p class="bnotes">${esc(i.notes)}</p>${socialOf(i)?`<p class="bsrc">${ic("image",14,2)}Caption and cover came from the ${socialOf(i)} post.</p>`:""}</div>`:""}
+ ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<div class="bsec"><span class="bl">Notes</span><p class="bnotes ntap" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)?`<p class="bsrc">${ic("image",14,2)}Caption and cover came from the ${socialOf(i)} post.</p>`:""}</div>`:""}
  ${openH}
  ${i.cat&&more.length?`<div class="bsec"><span class="bl">Add more details</span><div class="dchips">${(bMore?more:more.slice(0,3)).map(([a,l])=>`<button type="button" class="dchip" ${a}>${ic("plus",15,2)}${esc(l)}</button>`).join("")}${more.length>3?`<button type="button" class="dchip bmorec" data-act="bmore" aria-expanded="${bMore}">${bMore?"Show less":`${more.length-3} more`}${ic(bMore?"up":"down",15,2)}</button>`:""}</div></div>`:""}
  <div class="dirbox" id="dirBox"><p class="note">Open in which app?</p><div class="acts2"><a class="btn sec" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${qp}">Google Maps</a><a class="btn sec" target="_blank" rel="noopener" href="https://maps.apple.com/?q=${qp}">Apple Maps</a></div></div>
@@ -1996,7 +2000,7 @@ document.addEventListener("click",e=>{
  else if(d.forever!==undefined){if(binArm===d.forever){S.items=S.items.filter(x=>x.id!==d.forever);binArm=null;save();render();toast("Deleted for good")}else{binArm=d.forever;render()}}
  else if(d.pick!==undefined){syncSheet();sheetCat=d.pick||null;sd.change=false;sd.sub="";sd.open=sd.open.filter(k=>k==="link"||k==="place");delete sd.f.status;defStat();redrawSheet()}
  else if(d.sfield!==undefined){syncSheet();sd.open.push(d.sfield);redrawSheet(d.sfield==="other"?"sOL":d.sfield==="sub"?null:"sf-"+d.sfield)}
- else if(d.dfield!==undefined){dOpen.push(d.dfield);refreshItem();const e=$(d.dfield==="other"?"dOL":"df-"+d.dfield);e&&e.focus()}
+ else if(d.dfield!==undefined){dOpen.push(d.dfield);refreshItem();const e=$(d.dfield==="other"?"dOL":d.dfield==="notes"?"dNotesEd":"df-"+d.dfield);e&&e.focus();if(e&&d.dfield==="notes")e.setSelectionRange(e.value.length,e.value.length)}
  else if(d.stat!==undefined){const i=byId(openId);const o=statOpts(i.cat)||[];const wasDone=!!i.done;i.f=i.f||{};i.f.status=d.stat;i.done=d.stat!=="None"&&d.stat===o[o.length-1];if(i.done&&!wasDone)burst(22,null,90);save();refreshItem();render()}
  else if(d.subpick!==undefined){if(d.pre==="sf-"){syncSheet();sd.sub=sd.sub===d.subpick?"":d.subpick;redrawSheet()}else{const i=byId(openId);i.sub=i.sub===d.subpick?"":d.subpick;dOpen=dOpen.filter(k=>k!=="sub");save();refreshItem();render()}}
  else if(d.coll!==undefined){const n=d.coll;if(d.pre==="sf-"){syncSheet();sd.coll=sd.coll.includes(n)?sd.coll.filter(x=>x!==n):[...sd.coll,n];redrawSheet()}else{const i=byId(openId);i.coll=i.coll||[];i.coll=i.coll.includes(n)?i.coll.filter(x=>x!==n):[...i.coll,n];save();refreshItem();render()}}
@@ -2217,7 +2221,7 @@ function vItemN(i){
  const SFi=SF[i.cat]||[];
  const xrow=(lab,inner)=>`<div class="nedit"><div class="nlab">${lab}</div>${inner}</div>`;
  const openH=dOpen.map(k=>{const fl=SFi.find(x=>x.k===k);if(fl)return xrow(esc(fl.l),fieldUI(fl,f[k],"df-"));if(k==="sub")return xrow("Folder",`<div class="chips" style="flex-wrap:wrap">${subsFor(i.cat).map(s=>`<button type="button" class="chip ${i.sub===s?"on":""}" data-subpick="${esc(s)}" data-pre="df-">${esc(s)}</button>`).join("")}</div>`);if(k==="coll")return xrow("Collections",`<div class="chips" style="flex-wrap:wrap">${S.colls.map(n=>`<button type="button" class="chip ${(i.coll||[]).includes(n)?"on":""}" data-coll="${esc(n)}" data-pre="df-">${esc(n)}</button>`).join("")}</div>`);if(k==="other")return xrow("Other detail",`<div class="othf"><label class="sr" for="dOL">Label</label><input class="field" id="dOL" placeholder="Label, e.g. Colour"><label class="sr" for="dOV">Details</label><input class="field" id="dOV" placeholder="Details"><button type="button" class="btn pri sm" data-act="doth">Add</button></div>`);return ""}).join("");
- const more=[...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
+ const more=[...(!i.notes&&!dOpen.includes("notes")?[[`data-dfield="notes"`,"Notes"]]:[]),...SFi.filter(fl=>!f[fl.k]&&!dOpen.includes(fl.k)).map(fl=>[`data-dfield="${fl.k}"`,fl.l]),...(!dOpen.includes("other")?[[`data-dfield="other"`,"Other"]]:[]),...(!dOpen.includes("coll")?[[`data-dfield="coll"`,"Collection"]]:[])];
  const primary=i.link?`<a class="btn pri" href="https://${esc(i.link)}" target="_blank" rel="noopener">${ic("ext",17,2)}${socialOf(i)?"Open "+socialOf(i):"Open link"}</a>`:i.place?`<button class="btn pri" data-act="dir">${ic("nav",17,2)}Directions</button>`:`<button class="btn pri" data-act="dedit">${ic("pencil",17,2)}Edit</button>`;
  const editSec=(i.link||i.place)?`<button class="btn sec" data-act="dedit">${ic("pencil",17,2)}Edit</button>`:"";
  const rowN=(lab,val,cls)=>`<div class="nr${cls?" "+cls:""}"><div class="nk">${lab}</div><div class="nv">${val}</div></div>`;
@@ -2238,8 +2242,8 @@ function vItemN(i){
  ${!i.cat?`<section class="nsec nsort"><h3>Where does this go?</h3><p class="nsub">Looks like ${esc(g.name)}.</p><div class="row2"><button class="btn pri sm" data-moveto="${g.id}">Sort it</button><button class="btn sec sm" data-act="bpick" aria-expanded="${bPick}">Move to</button></div>${bPick?`<div class="chips" style="flex-wrap:wrap;margin-top:12px">${CATS.filter(x=>x.id!==g.id).map(x=>`<button class="chip" data-moveto="${x.id}" style="--c:${x.c}"><span class="dot"></span>${esc(x.name)}</button>`).join("")}</div>`:""}</section>`:""}
  ${rows.length?`<section class="nsec"><h3>About</h3><div class="nrows">${rows.join("")}</div>${facts.length>4?`<button class="bshow" data-act="bfacts">${bFacts?"Show less":`Show ${facts.length-4} more`}</button>`:""}</section>`:""}
  ${recipeH(i)}
- ${i.notes?`<section class="nsec"><h3>Notes</h3><p class="bnotes">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
- ${i.cat&&(more.length||openH)?`<section class="nsec"><h3>Add details</h3>${openH}${more.length?`<div class="dchips">${(bMore?more:more.slice(0,3)).map(([a,l])=>`<button type="button" class="dchip" ${a}>${ic("plus",15,2)}${esc(l)}</button>`).join("")}${more.length>3?`<button type="button" class="dchip bmorec" data-act="bmore" aria-expanded="${bMore}">${bMore?"Show less":`${more.length-3} more`}${ic(bMore?"up":"down",15,2)}</button>`:""}</div>`:""}</section>`:""}
+ ${dOpen.includes("notes")?notesEd(i):""}${i.notes&&!dOpen.includes("notes")?`<section class="nsec"><h3>Notes</h3><p class="bnotes ntap" data-dfield="notes" title="Tap to edit">${esc(i.notes)}</p>${socialOf(i)&&!i.post?`<p class="bsrc">${ic("image",14,2)}From the ${socialOf(i)} post</p>`:""}</section>`:""}
+ ${(more.length||openH)?`<section class="nsec"><h3>Add details</h3>${openH}${more.length?`<div class="dchips">${(bMore?more:more.slice(0,3)).map(([a,l])=>`<button type="button" class="dchip" ${a}>${ic("plus",15,2)}${esc(l)}</button>`).join("")}${more.length>3?`<button type="button" class="dchip bmorec" data-act="bmore" aria-expanded="${bMore}">${bMore?"Show less":`${more.length-3} more`}${ic(bMore?"up":"down",15,2)}</button>`:""}</div>`:""}</section>`:""}
  ${postH(i)}
  
  <div class="bfoot">${primary}${editSec}<span class="sp"></span><span class="svd${Date.now()-savedAt<1800?" on":""}" id="svd" role="status" aria-live="polite" title="Changes save by themselves">${ic("check",14,2.6)}<span class="svt">Saved</span></span><button class="ib" data-act="share" aria-label="Share" title="Share">${ic("share",18,2)}</button><button class="ib" data-act="remind" aria-label="Remind me" title="Remind me">${ic("bell",18,2)}</button><button class="ib del" data-act="del" aria-label="Delete" title="Delete">${ic("trash",18,1.9)}</button></div>`;
@@ -2380,6 +2384,11 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.closest)return;cons
  if(t===m){dupClose()}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&dupShown)dupClose()});
 setTimeout(dupScan,1500);
+
+/* Notes: always one tap away in every panel, saved as you type */
+function notesEd(i){return `<section class="nsec dnotesw"><h3>Notes</h3><label class="sr" for="dNotesEd">Notes</label><textarea class="notes dnotes" id="dNotesEd" rows="3" placeholder="Anything to remember, like what to ask or when to go">${esc(i.notes||"")}</textarea><button type="button" class="btn sec sm" data-act="notesdone">Done</button></section>`}
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="dNotesEd"&&openId){const i=byId(openId);if(i){i.notes=t.value;save();t.style.height="auto";t.style.height=Math.min(t.scrollHeight,320)+"px"}}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="notesdone"]');if(!b)return;e.preventDefault();e.stopPropagation();const i=byId(openId);if(i)i.notes=(i.notes||"").trim();dOpen=dOpen.filter(k=>k!=="notes");save();refreshItem();render()},true);
 
 load();tidyOldLinks();(S&&S.cats||[]).forEach(c=>{if(c&&c.id&&!CATS.some(x=>x.id===c.id))CATS.push(c)});render();
 </script>
